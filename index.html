@@ -10,6 +10,10 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg-black: #000000;
@@ -356,6 +360,107 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
+
+    /* =====================================================================
+       SCOPED ETHER LIQUID GLASS P2P VIDEO CALL STUDIO
+       ===================================================================== */
+    #etherCallOverlay {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 40%, #0d0d10 0%, #050506 75%);
+    }
+    #etherCallOverlay .ether-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    #etherCallOverlay .ether-ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+      animation: etherDriftOrb 20s ease-in-out infinite alternate;
+    }
+    #etherCallOverlay .ether-orb-1 {
+      width: 48vw; height: 48vw; max-width: 600px; max-height: 600px;
+      background: radial-gradient(circle, rgba(245,216,154,0.34) 0%, rgba(255,255,255,0) 70%);
+      top: -15%; left: -10%;
+    }
+    #etherCallOverlay .ether-orb-2 {
+      width: 42vw; height: 42vw; max-width: 520px; max-height: 520px;
+      background: radial-gradient(circle, rgba(210,215,225,0.3) 0%, rgba(255,255,255,0) 70%);
+      bottom: -14%; right: -8%;
+      animation-delay: -10s;
+    }
+    @keyframes etherDriftOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(45px, 35px) scale(1.14); }
+    }
+    #etherCallOverlay .ether-glass {
+      background: linear-gradient(140deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 100%);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    }
+    #etherCallOverlay .ether-btn {
+      background: rgba(255, 255, 255, 0.065);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      color: #ffffff;
+    }
+    #etherCallOverlay .ether-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+    }
+    #etherCallOverlay .ether-btn:active {
+      transform: scale(0.95);
+    }
+    #etherCallOverlay .ether-btn.active {
+      background: #ffffff;
+      color: #050506;
+      border-color: #ffffff;
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.32);
+    }
+    #etherCallOverlay .ether-btn.danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    #etherCallOverlay .ether-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.88);
+      border-color: rgba(248, 113, 113, 0.95);
+      color: #ffffff;
+      box-shadow: 0 0 26px rgba(239, 68, 68, 0.45);
+    }
+    #etherCallOverlay .ether-stage-grid {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 52px 52px;
+    }
+    @keyframes etherPulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.3); opacity: 0; }
+      100% { transform: scale(1.3); opacity: 0; }
+    }
+    #etherCallOverlay .ether-pulse-ring {
+      animation: etherPulseRing 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    #etherCallOverlay .ether-panel-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -46%) scale(0.96);
+    }
+    #etherCallOverlay .ether-scroll::-webkit-scrollbar { width: 4px; }
+    #etherCallOverlay .ether-scroll::-webkit-scrollbar-track { background: transparent; }
+    #etherCallOverlay .ether-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 9999px; }
+    #etherMicRing {
+      transition: transform 0.08s ease-out, opacity 0.12s ease-out;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-white selection:text-black">
@@ -449,6 +554,13 @@
         <button type="button" data-nav="records" class="nav-tab px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer">Records</button>
         <button type="button" data-nav="register" class="nav-tab px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer">Register</button>
         <button type="button" data-nav="rules" class="nav-tab px-4 py-1.5 rounded-full text-xs font-medium cursor-pointer">Rules</button>
+        <button id="openEtherCallDesktopBtn" type="button" class="px-4 py-1.5 rounded-full text-xs font-medium text-amber-200 hover:text-black hover:bg-amber-200/90 border border-amber-200/25 flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+          Call
+        </button>
       </nav>
 
       <button id="soundToggleBtn" type="button" class="btn-ghost px-3.5 py-2 rounded-full flex items-center gap-2 text-xs font-medium shrink-0 cursor-pointer" aria-label="Toggle background music" aria-pressed="false">
@@ -467,6 +579,13 @@
       <button type="button" data-nav="records" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">Records</button>
       <button type="button" data-nav="register" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">Register</button>
       <button type="button" data-nav="rules" class="nav-tab flex-1 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer">Rules</button>
+      <button id="openEtherCallMobileBtn" type="button" class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium text-amber-200 border border-amber-200/30 bg-amber-200/5 hover:bg-amber-200/15 flex items-center justify-center gap-1 transition cursor-pointer">
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="23 7 16 12 23 17 23 7"></polygon>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+        </svg>
+        Call
+      </button>
     </div>
   </header>
 
@@ -873,6 +992,389 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ETHER — LIQUID GLASS P2P VIDEO CALL & SECRET FILTERS OVERLAY
+       ===================================================================== -->
+  <div id="etherCallOverlay" class="hidden fixed inset-0 z-[70] overflow-hidden select-none text-white" role="dialog" aria-modal="true" aria-label="ETHER Call Studio">
+    <div class="ether-ambient-orb ether-orb-1"></div>
+    <div class="ether-ambient-orb ether-orb-2"></div>
+
+    <video id="etherRawLocalVideo" autoplay playsinline muted class="hidden"></video>
+
+    <div id="etherVideoStage" class="relative w-full h-full ether-stage-grid overflow-hidden z-10">
+      <canvas id="etherMainCanvas" class="w-full h-full object-cover block transition-opacity duration-500"></canvas>
+      <video id="etherRemoteVideo" autoplay playsinline class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 opacity-0 pointer-events-none"></video>
+
+      <!-- Strictly Hidden Private Remote Panel (Unlock: triple-tap ETHER badge or Shift+F) -->
+      <div id="etherPrivatePanel" class="hidden fixed bottom-24 left-4 z-40 w-[88vw] max-w-[300px] rounded-3xl p-4 ether-glass space-y-3" role="region" aria-label="Private Control">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-200"></span>
+            <span id="etherPrivateModeLabel" class="ether-mono text-[10px] uppercase tracking-[0.2em] text-amber-200/90 font-semibold">Private • Remote</span>
+          </div>
+          <button id="etherClosePrivateBtn" type="button" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 cursor-pointer" aria-label="Hide panel">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <div>
+          <p class="text-[9px] uppercase tracking-[0.18em] text-white/45 mb-1.5">Funny Face Filters</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-ether-warp="bighead" class="ether-warp-btn py-1.5 px-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-medium text-white/90 transition cursor-pointer">Giant Head</button>
+            <button type="button" data-ether-warp="bigteeth" class="ether-warp-btn py-1.5 px-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-medium text-white/90 transition cursor-pointer">Big Teeth</button>
+            <button type="button" data-ether-warp="bigmouth" class="ether-warp-btn py-1.5 px-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-medium text-white/90 transition cursor-pointer">Big Mouth</button>
+            <button type="button" data-ether-warp="bigeyes" class="ether-warp-btn py-1.5 px-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-medium text-white/90 transition cursor-pointer">Bug Eyes</button>
+            <button type="button" data-ether-warp="megachin" class="ether-warp-btn py-1.5 px-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-medium text-white/90 transition cursor-pointer">Mega Chin</button>
+            <button type="button" data-ether-warp="bulge" class="ether-warp-btn py-1.5 px-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-medium text-white/90 transition cursor-pointer">Fisheye</button>
+            <button type="button" data-ether-warp="squeeze" class="ether-warp-btn py-1.5 px-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-medium text-white/90 transition cursor-pointer">Alien</button>
+            <button type="button" data-ether-warp="tinyface" class="ether-warp-btn py-1.5 px-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-medium text-white/90 transition cursor-pointer">Tiny Face</button>
+            <button type="button" data-ether-warp="tallstretch" class="ether-warp-btn py-1.5 px-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-medium text-white/90 transition cursor-pointer">Tall Face</button>
+            <button type="button" data-ether-warp="wavy" class="ether-warp-btn py-1.5 px-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-medium text-white/90 transition cursor-pointer">Wavy</button>
+            <button type="button" data-ether-warp="swirl" class="ether-warp-btn py-1.5 px-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-medium text-white/90 transition cursor-pointer">Twirl</button>
+            <button type="button" data-ether-warp="mirrorface" class="ether-warp-btn py-1.5 px-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-medium text-white/90 transition cursor-pointer">Mirror</button>
+          </div>
+          <button type="button" data-ether-warp="clear" class="ether-warp-btn mt-1.5 w-full py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] ether-mono uppercase tracking-wider text-white/85 transition cursor-pointer">Normal / Clear (00)</button>
+        </div>
+
+        <div>
+          <p class="text-[9px] uppercase tracking-[0.18em] text-white/45 mb-1.5">Silent Camera Effects</p>
+          <div class="grid grid-cols-5 gap-1">
+            <button type="button" data-ether-remote-fx="glitch" class="ether-remote-fx-btn py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[9px] text-white/80 cursor-pointer">Glitch</button>
+            <button type="button" data-ether-remote-fx="vanish" class="ether-remote-fx-btn py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[9px] text-white/80 cursor-pointer">Vanish</button>
+            <button type="button" data-ether-remote-fx="hearts" class="ether-remote-fx-btn py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[9px] text-white/80 cursor-pointer">Hearts</button>
+            <button type="button" data-ether-remote-fx="spotlight" class="ether-remote-fx-btn py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[9px] text-white/80 cursor-pointer">Halo</button>
+            <button type="button" data-ether-remote-fx="whiteout" class="ether-remote-fx-btn py-1 rounded-lg bg-white/10 hover:bg-white/25 border border-white/20 text-[9px] text-white font-medium cursor-pointer">White</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 pt-1 border-t border-white/10">
+          <span class="ether-mono text-[9px] text-white/40 uppercase tracking-wider">Code</span>
+          <input id="etherSecretCmdInput" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="98 / 97 / 00" class="flex-1 px-2.5 py-1.5 rounded-xl bg-black/50 border border-white/15 text-[10px] ether-mono tracking-[0.15em] uppercase text-white placeholder-white/25 focus:outline-none focus:border-amber-200/50 text-center" />
+        </div>
+      </div>
+
+      <!-- Top Status Bar -->
+      <div class="fixed top-4 left-4 right-4 z-30 flex items-center justify-between gap-2 pointer-events-none">
+        <div class="ether-glass rounded-full px-3.5 sm:px-4 py-2 flex items-center gap-2.5 sm:gap-3 pointer-events-auto">
+          <button id="etherBrandBadge" type="button" class="flex items-center gap-2 cursor-pointer focus:outline-none" aria-label="ETHER">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-200 shadow-[0_0_12px_rgba(245,216,154,0.85)]"></span>
+            <span class="text-xs sm:text-sm font-semibold tracking-[0.22em] uppercase">ETHER</span>
+          </button>
+          <span class="w-px h-4 bg-white/15 hidden sm:inline-block"></span>
+          <div class="flex items-center gap-1.5">
+            <span id="etherStatusDot" class="w-2 h-2 rounded-full bg-white/40 transition-colors"></span>
+            <span id="etherStatusText" class="text-[10px] sm:text-[11px] font-medium tracking-wider uppercase text-white/75">Idle</span>
+          </div>
+          <span id="etherTestModeBadge" class="hidden px-2 py-0.5 rounded-full bg-white text-black text-[10px] font-semibold tracking-widest uppercase">Test</span>
+          <span id="etherCallTimer" class="hidden ether-mono text-[11px] text-white/75 tracking-wider">00:00</span>
+        </div>
+
+        <div class="flex items-center gap-2 pointer-events-auto">
+          <div id="etherTelemetryPill" class="hidden ether-glass rounded-full px-3 py-2 items-center gap-2 text-[10px] ether-mono text-white/70">
+            <span id="etherHandDot" class="w-1.5 h-1.5 rounded-full bg-white/30"></span>
+            <span id="etherFpsText">30 FPS</span>
+          </div>
+
+          <button id="etherTopCopyBtn" type="button" title="Copy Your Call Code" class="ether-glass rounded-full px-3 sm:px-3.5 py-2 flex items-center gap-1.5 sm:gap-2 hover:bg-white/10 transition active:scale-95 cursor-pointer">
+            <span class="text-[10px] uppercase tracking-[0.18em] text-white/45 hidden sm:inline">Code</span>
+            <span id="etherTopPeerId" class="ether-mono text-xs sm:text-sm font-semibold tracking-[0.16em] text-white">------</span>
+            <svg class="w-3.5 h-3.5 text-white/65" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2.5"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+
+          <button id="closeEtherCallBtn" type="button" title="Back to TCW Apex Office" class="ether-glass rounded-full w-9 h-9 flex items-center justify-center hover:bg-white/15 transition active:scale-95 cursor-pointer" aria-label="Close Call Studio">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Gesture Overlay Banner -->
+      <div id="etherActiveGestureBanner" class="fixed left-1/2 -translate-x-1/2 z-30 opacity-0 pointer-events-none transition-all duration-300" style="top: 68px;">
+        <div class="ether-glass rounded-full px-4 py-1.5 flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-200 animate-pulse"></span>
+          <span id="etherActiveGestureLabel" class="text-[11px] font-medium uppercase tracking-[0.2em] text-white">Effect Active</span>
+        </div>
+      </div>
+
+      <!-- Remote Preview Badge (Test Mode) -->
+      <div id="etherRemotePreviewBadge" class="hidden fixed bottom-24 left-4 z-20 ether-glass rounded-2xl px-3.5 py-2 pointer-events-none">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-200/80"></span>
+          <span class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/85">Remote Preview</span>
+        </div>
+        <p class="text-[10px] text-white/45 mt-0.5">Exact canvas stream sent to partner</p>
+      </div>
+
+      <!-- Draggable PiP Local Feed -->
+      <div id="etherPipContainer" class="hidden fixed top-20 right-4 sm:right-6 z-20 w-32 sm:w-44 md:w-56 aspect-[3/4] sm:aspect-video rounded-2xl overflow-hidden ether-glass cursor-grab active:cursor-grabbing transition-shadow">
+        <canvas id="etherPipCanvas" class="w-full h-full object-cover block"></canvas>
+        <div id="etherPipCamOff" class="absolute inset-0 bg-black/85 flex items-center justify-center opacity-0 pointer-events-none transition-opacity">
+          <svg class="w-6 h-6 text-white/40" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16 16v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L22 8v8"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>
+        </div>
+      </div>
+
+      <!-- LOBBY / CONNECT VIEW -->
+      <div id="etherConnectionPanel" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-[92%] max-w-md rounded-3xl p-6 sm:p-7 ether-glass transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+        <div class="text-center mb-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.22em] text-amber-200/80 mb-3">
+            TCW Apex • P2P Studio
+          </div>
+          <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">ETHER Call</h2>
+          <p class="text-xs text-white/50 mt-1">Encrypted direct video with real-time hand gestures, screen share, chat & lens filters.</p>
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-[10px] uppercase tracking-[0.2em] text-white/50 mb-1.5">Your Room Code</label>
+          <div class="flex items-center justify-between rounded-2xl bg-black/50 border border-white/12 px-4 py-3">
+            <span id="etherPanelPeerId" class="ether-mono text-lg sm:text-xl font-semibold tracking-[0.25em] text-white">------</span>
+            <button id="etherPanelCopyBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-medium tracking-wider uppercase transition active:scale-95 cursor-pointer">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="etherPartnerCodeInput" class="block text-[10px] uppercase tracking-[0.2em] text-white/50 mb-1.5">Partner's Room Code</label>
+          <input
+            id="etherPartnerCodeInput"
+            type="text"
+            maxlength="6"
+            placeholder="ENTER CODE"
+            autocomplete="off"
+            class="w-full rounded-2xl bg-black/50 border border-white/15 focus:border-amber-200/60 focus:outline-none px-4 py-3.5 text-center ether-mono text-lg tracking-[0.25em] uppercase text-white placeholder-white/25 transition"
+          />
+        </div>
+
+        <div class="space-y-2.5">
+          <button id="etherConnectBtn" type="button" class="w-full py-3.5 rounded-2xl bg-white text-black font-semibold text-sm tracking-wide hover:bg-white/90 active:scale-[0.98] transition shadow-[0_0_28px_rgba(255,255,255,0.22)] flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            Connect Call
+          </button>
+        </div>
+
+        <p id="etherMediaStatusNote" class="text-[11px] text-center text-white/40 mt-4">
+          End-to-End Encrypted • Peer-to-Peer HD
+        </p>
+      </div>
+
+      <!-- Incoming Call Modal -->
+      <div id="etherIncomingCallModal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[88%] max-w-xs rounded-3xl p-6 ether-glass text-center transition-all duration-300 ether-panel-hidden">
+        <div class="relative w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full border border-white/40 ether-pulse-ring"></div>
+          <div class="w-12 h-12 rounded-full bg-white/10 border border-white/25 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </div>
+        </div>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-white/50">Incoming Call</p>
+        <h3 id="etherCallerIdDisplay" class="ether-mono text-xl font-semibold tracking-[0.2em] text-white mt-1 mb-6">------</h3>
+        <div class="flex items-center justify-center gap-3">
+          <button id="etherDeclineCallBtn" type="button" class="flex-1 py-3 rounded-2xl ether-btn danger text-xs font-semibold uppercase tracking-wider cursor-pointer">Decline</button>
+          <button id="etherAcceptCallBtn" type="button" class="flex-1 py-3 rounded-2xl bg-white text-black text-xs font-semibold uppercase tracking-wider hover:bg-white/90 active:scale-95 transition cursor-pointer">Accept</button>
+        </div>
+      </div>
+
+      <!-- Collapsible Effects & Chat Studio Drawer -->
+      <aside id="etherEffectsDrawer" class="fixed top-20 right-4 bottom-24 z-30 w-[86vw] max-w-xs rounded-3xl p-4 ether-glass flex flex-col transition-all duration-300 translate-x-[120%] opacity-0 pointer-events-none">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+          <div class="flex items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/10">
+            <button id="etherTabEffectsBtn" type="button" class="px-3 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wider bg-white text-black transition cursor-pointer">Effects</button>
+            <button id="etherTabChatBtn" type="button" class="px-3 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wider text-white/70 hover:text-white transition cursor-pointer flex items-center gap-1">
+              Chat
+              <span id="etherChatUnreadDot" class="hidden w-1.5 h-1.5 rounded-full bg-amber-200"></span>
+            </button>
+          </div>
+          <button id="etherCloseDrawerBtn" type="button" class="w-8 h-8 rounded-full ether-btn flex items-center justify-center cursor-pointer" title="Close">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- EFFECTS TAB -->
+        <div id="etherEffectsPane" class="flex-1 flex flex-col min-h-0">
+          <div class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-white/5 border border-white/10 mb-3">
+            <div>
+              <div class="text-xs font-medium text-white">Auto Hand Tracking</div>
+              <div class="text-[10px] text-white/45">MediaPipe Hands AI</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="etherAiToggleCheckbox" type="checkbox" checked class="sr-only peer" />
+              <div class="w-9 h-5 rounded-full bg-white/15 peer-checked:bg-white transition relative">
+                <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-black/80 transition-transform peer-checked:translate-x-4"></span>
+              </div>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-white/5 border border-white/10 mb-3">
+            <div>
+              <div class="text-xs font-medium text-white">Bright White Backup</div>
+              <div class="text-[10px] text-white/45">Optional white background</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="etherWhiteBackupCheckbox" type="checkbox" class="sr-only peer" />
+              <div class="w-9 h-5 rounded-full bg-white/15 peer-checked:bg-white transition relative">
+                <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-black/80 transition-transform peer-checked:translate-x-4"></span>
+              </div>
+            </label>
+          </div>
+
+          <div class="flex-1 overflow-y-auto ether-scroll space-y-2 pr-1">
+            <div class="px-1 pb-1 text-[10px] uppercase tracking-[0.18em] text-amber-200/80 font-semibold">Hand Motion Controls</div>
+            <button type="button" data-ether-effect="hello" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Hello Wave</div><div class="text-[10px] text-white/45">Wave open hand side-to-side</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">Wave</span>
+            </button>
+            <button type="button" data-ether-effect="snap" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Snap Vanish (Ash)</div><div class="text-[10px] text-white/45">Snap thumb + middle finger</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">Snap</span>
+            </button>
+            <button type="button" data-ether-effect="hearts" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Floating Hearts</div><div class="text-[10px] text-white/45">2-Hand Heart or Peace sign</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">Heart</span>
+            </button>
+            <button type="button" data-ether-effect="spark" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Portal Ring</div><div class="text-[10px] text-white/45">Pinch thumb + index finger</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">Pinch</span>
+            </button>
+            <button type="button" data-ether-effect="flash" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Thor Lightning</div><div class="text-[10px] text-white/45">Shaka (Thumb + Pinky)</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">Bolt</span>
+            </button>
+            <button type="button" data-ether-effect="fireworks" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Gold Fireworks</div><div class="text-[10px] text-white/45">4 fingers up (thumb tucked)</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">4 Up</span>
+            </button>
+            <button type="button" data-ether-effect="matrix" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Cyber Rain</div><div class="text-[10px] text-white/45">3 fingers up (Idx+Mid+Ring)</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">3 Up</span>
+            </button>
+            <button type="button" data-ether-effect="crown" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Apex Energy Aura</div><div class="text-[10px] text-white/45">Raise both open hands</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">2 Hands</span>
+            </button>
+            <button type="button" data-ether-effect="vanish" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Vanish Mist</div><div class="text-[10px] text-white/45">Open palm (5 fingers)</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">Palm</span>
+            </button>
+            <button type="button" data-ether-effect="ripple" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Shockwave Ripple</div><div class="text-[10px] text-white/45">Closed fist (0 fingers)</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">Fist</span>
+            </button>
+            <button type="button" data-ether-effect="trail" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Starlight Trail</div><div class="text-[10px] text-white/45">Point up (Index only)</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">Point</span>
+            </button>
+            <button type="button" data-ether-effect="glitch" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Glitch Scanline</div><div class="text-[10px] text-white/45">Rock sign (Index + Pinky)</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">Rock</span>
+            </button>
+            <button type="button" data-ether-effect="spotlight" class="ether-effect-btn w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 transition text-left cursor-pointer">
+              <div><div class="text-xs font-semibold text-white">Spotlight Halo</div><div class="text-[10px] text-white/45">Thumbs up</div></div>
+              <span class="text-[9px] ether-mono uppercase px-2 py-0.5 rounded-lg bg-white/10 text-white/75">Thumb</span>
+            </button>
+          </div>
+
+          <button id="etherClearEffectBtn" type="button" class="mt-3 w-full py-2.5 rounded-2xl ether-btn text-[11px] font-medium uppercase tracking-wider text-white/80 cursor-pointer">
+            Clear Active Effect
+          </button>
+        </div>
+
+        <!-- IN-CALL CHAT TAB -->
+        <div id="etherChatPane" class="hidden flex-1 flex flex-col min-h-0">
+          <div id="etherChatMessages" class="flex-1 overflow-y-auto ether-scroll space-y-2 pr-1 text-xs">
+            <p class="text-[11px] text-white/40 text-center py-6">Messages stay private inside this call session.</p>
+          </div>
+          <form id="etherChatForm" class="mt-3 flex items-center gap-2">
+            <input id="etherChatInput" type="text" maxlength="240" placeholder="Type message..." autocomplete="off" class="flex-1 rounded-xl bg-black/50 border border-white/15 focus:border-white/40 focus:outline-none px-3 py-2 text-xs text-white placeholder-white/30" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-white/90 active:scale-95 transition cursor-pointer">Send</button>
+          </form>
+        </div>
+      </aside>
+
+      <!-- Bottom Floating Control Dock -->
+      <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 ether-glass rounded-full px-3 py-2.5 flex items-center gap-1.5 sm:gap-2">
+        <button id="etherToggleMicBtn" type="button" title="Toggle Microphone" class="relative ether-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center cursor-pointer">
+          <span id="etherMicRing" class="absolute inset-0 rounded-full border border-amber-200/70 opacity-0 pointer-events-none"></span>
+          <svg id="etherMicOnIcon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+          <svg id="etherMicOffIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+            <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
+            <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+
+        <button id="etherToggleCamBtn" type="button" title="Toggle Camera" class="ether-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center cursor-pointer">
+          <svg id="etherCamOnIcon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+          <svg id="etherCamOffIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L22 8v10"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>
+        </button>
+
+        <button id="etherScreenShareBtn" type="button" title="Share Screen" class="ether-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full hidden sm:flex items-center justify-center cursor-pointer">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </button>
+
+        <button id="etherMirrorBtn" type="button" title="Mirror Video" class="ether-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center cursor-pointer">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"></path>
+            <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"></path>
+            <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"></line>
+          </svg>
+        </button>
+
+        <button id="etherSnapshotBtn" type="button" title="Save Snapshot" class="ether-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center cursor-pointer">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        </button>
+
+        <button id="etherEffectsDrawerBtn" type="button" title="Effects & Chat Studio" class="ether-btn w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center cursor-pointer">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"></path>
+          </svg>
+        </button>
+
+        <span class="w-px h-6 bg-white/15"></span>
+
+        <button id="etherEndCallBtn" type="button" title="End Call" class="ether-btn danger w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center opacity-40 pointer-events-none cursor-pointer">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path>
+            <line x1="23" y1="1" x2="1" y2="23"></line>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1868,6 +2370,1609 @@
         window.addEventListener('resize', resize);
         spawnBurst();
         loop();
+      })();
+      /* =====================================================================
+         ETHER — LIQUID GLASS P2P VIDEO CALL STUDIO (BUG-FIXED + UPGRADED)
+         Fixes:
+           1. Defined glitchShakeX / glitchShakeY (removed first-frame crash)
+           2. Implemented spawnHeart, drawHeart, spawnRipple, spawnSparks,
+              addStarTrail, spawnSpotlightMote
+           3. Real horizontal slice tearing for Glitch effect
+           4. Lazy initialization (no camera popup until Call is clicked)
+           5. Proper track/timer/RAF cleanup on close
+         Upgrades:
+           - Live Audio Mic Level Meter ring
+           - Screen Share toggle (P2P video track switch)
+           - In-Call Ephemeral Chat via existing PeerJS DataChannel
+           - Direct Solo Test Studio button (plus secret TEST00 / TEST code)
+         ===================================================================== */
+      (function initEtherCallStudio() {
+        const overlay = document.getElementById('etherCallOverlay');
+        const openDesktopBtn = document.getElementById('openEtherCallDesktopBtn');
+        const openMobileBtn = document.getElementById('openEtherCallMobileBtn');
+        const closeBtn = document.getElementById('closeEtherCallBtn');
+        if (!overlay || !openDesktopBtn || !closeBtn) return;
+
+        const rawVideo = document.getElementById('etherRawLocalVideo');
+        const mainCanvas = document.getElementById('etherMainCanvas');
+        const ctx = mainCanvas.getContext('2d');
+        const pipCanvas = document.getElementById('etherPipCanvas');
+        const pipCtx = pipCanvas.getContext('2d');
+        const pipContainer = document.getElementById('etherPipContainer');
+        const pipCamOff = document.getElementById('etherPipCamOff');
+        const remoteVideo = document.getElementById('etherRemoteVideo');
+
+        const statusDot = document.getElementById('etherStatusDot');
+        const statusText = document.getElementById('etherStatusText');
+        const testModeBadge = document.getElementById('etherTestModeBadge');
+        const callTimerEl = document.getElementById('etherCallTimer');
+        const telemetryPill = document.getElementById('etherTelemetryPill');
+        const handDot = document.getElementById('etherHandDot');
+        const fpsText = document.getElementById('etherFpsText');
+        const remotePreviewBadge = document.getElementById('etherRemotePreviewBadge');
+
+        const activeGestureBanner = document.getElementById('etherActiveGestureBanner');
+        const activeGestureLabel = document.getElementById('etherActiveGestureLabel');
+
+        const topPeerId = document.getElementById('etherTopPeerId');
+        const panelPeerId = document.getElementById('etherPanelPeerId');
+        const topCopyBtn = document.getElementById('etherTopCopyBtn');
+        const panelCopyBtn = document.getElementById('etherPanelCopyBtn');
+
+        const connectionPanel = document.getElementById('etherConnectionPanel');
+        const partnerCodeInput = document.getElementById('etherPartnerCodeInput');
+        const connectBtn = document.getElementById('etherConnectBtn');
+        const mediaStatusNote = document.getElementById('etherMediaStatusNote');
+        const brandBadge = document.getElementById('etherBrandBadge');
+        const privatePanel = document.getElementById('etherPrivatePanel');
+        const closePrivateBtn = document.getElementById('etherClosePrivateBtn');
+        const privateModeLabel = document.getElementById('etherPrivateModeLabel');
+        const secretCmdInput = document.getElementById('etherSecretCmdInput');
+
+        const incomingCallModal = document.getElementById('etherIncomingCallModal');
+        const callerIdDisplay = document.getElementById('etherCallerIdDisplay');
+        const acceptCallBtn = document.getElementById('etherAcceptCallBtn');
+        const declineCallBtn = document.getElementById('etherDeclineCallBtn');
+
+        const effectsDrawer = document.getElementById('etherEffectsDrawer');
+        const effectsDrawerBtn = document.getElementById('etherEffectsDrawerBtn');
+        const closeDrawerBtn = document.getElementById('etherCloseDrawerBtn');
+        const aiToggleCheckbox = document.getElementById('etherAiToggleCheckbox');
+        const whiteBackupCheckbox = document.getElementById('etherWhiteBackupCheckbox');
+        const clearEffectBtn = document.getElementById('etherClearEffectBtn');
+
+        const tabEffectsBtn = document.getElementById('etherTabEffectsBtn');
+        const tabChatBtn = document.getElementById('etherTabChatBtn');
+        const effectsPane = document.getElementById('etherEffectsPane');
+        const chatPane = document.getElementById('etherChatPane');
+        const chatUnreadDot = document.getElementById('etherChatUnreadDot');
+        const chatMessages = document.getElementById('etherChatMessages');
+        const chatForm = document.getElementById('etherChatForm');
+        const chatInput = document.getElementById('etherChatInput');
+
+        const toggleMicBtn = document.getElementById('etherToggleMicBtn');
+        const micRing = document.getElementById('etherMicRing');
+        const micOnIcon = document.getElementById('etherMicOnIcon');
+        const micOffIcon = document.getElementById('etherMicOffIcon');
+        const toggleCamBtn = document.getElementById('etherToggleCamBtn');
+        const camOnIcon = document.getElementById('etherCamOnIcon');
+        const camOffIcon = document.getElementById('etherCamOffIcon');
+        const screenShareBtn = document.getElementById('etherScreenShareBtn');
+        const mirrorBtn = document.getElementById('etherMirrorBtn');
+        const snapshotBtn = document.getElementById('etherSnapshotBtn');
+        const endCallBtn = document.getElementById('etherEndCallBtn');
+
+        const CANVAS_W = 1280;
+        const CANVAS_H = 720;
+        mainCanvas.width = CANVAS_W;
+        mainCanvas.height = CANVAS_H;
+        pipCanvas.width = 640;
+        pipCanvas.height = 360;
+
+        const WARP_W = 480;
+        const WARP_H = 270;
+        const warpSrcCanvas = document.createElement('canvas');
+        warpSrcCanvas.width = WARP_W;
+        warpSrcCanvas.height = WARP_H;
+        const warpSrcCtx = warpSrcCanvas.getContext('2d', { willReadFrequently: true });
+        const warpDstCanvas = document.createElement('canvas');
+        warpDstCanvas.width = WARP_W;
+        warpDstCanvas.height = WARP_H;
+        const warpDstCtx = warpDstCanvas.getContext('2d');
+
+        let studioOpen = false;
+        let rafId = null;
+        let peer = null;
+        let myPeerId = '';
+        let currentCall = null;
+        let pendingCall = null;
+        let dataConn = null;
+        let rawStream = null;
+        let screenStream = null;
+        let isScreenSharing = false;
+        let outgoingStream = null;
+        let mpStarted = false;
+
+        // Audio mic level meter
+        let micAudioCtx = null;
+        let micAnalyser = null;
+        let micDataArray = null;
+
+        let activeWarp = null;
+        let warpTime = 0;
+        let mode = 'lobby'; // 'lobby' | 'test' | 'call'
+        let isMicEnabled = true;
+        let isCamEnabled = true;
+        let isMirrored = true;
+        let aiTrackingEnabled = true;
+        let whiteBackupEnabled = false;
+        let whiteFadeAlpha = 0;
+        let hasCamera = false;
+        let handDetectedRecently = false;
+        let lastHandSeenAt = 0;
+
+        let sessionStartTime = 0;
+        let timerInterval = null;
+        let frameCount = 0;
+        let lastFpsUpdate = performance.now();
+
+        let activeEffect = null;
+        let effectHoldUntil = 0;
+        let videoOpacity = 1;
+        let handPoint = { x: CANVAS_W / 2, y: CANVAS_H / 2 };
+        let pinchPoint = { x: CANVAS_W / 2, y: CANVAS_H / 2 };
+        let fingerTip = { x: CANVAS_W / 2, y: CANVAS_H / 2 };
+
+        const dustParticles = [];
+        const heartParticles = [];
+        const ripples = [];
+        const sparkParticles = [];
+        const starTrail = [];
+        const spotlightMotes = [];
+
+        let lastDustEmit = 0;
+        let lastHeartEmit = 0;
+        let lastRippleEmit = 0;
+        let lastSparkEmit = 0;
+        let lastMoteEmit = 0;
+        let drawerOpen = false;
+        let activeTab = 'effects';
+        let chatHasFirstMsg = false;
+
+        function setStatus(label, state) {
+          statusText.textContent = label;
+          statusDot.className = 'w-2 h-2 rounded-full transition-colors';
+          if (state === 'ready') statusDot.classList.add('bg-white', 'shadow-[0_0_8px_#fff]');
+          else if (state === 'live') statusDot.classList.add('bg-emerald-400', 'shadow-[0_0_10px_#34d399]');
+          else if (state === 'test') statusDot.classList.add('bg-amber-200', 'animate-pulse', 'shadow-[0_0_10px_#f5d89a]');
+          else statusDot.classList.add('bg-white/40');
+        }
+
+        function generateShortCode() {
+          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          let code = '';
+          for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+          return code;
+        }
+
+        function copyCode(text) {
+          if (!text || text === '------') return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast('Code copied: ' + text)).catch(() => fallbackCopy(text));
+          } else {
+            fallbackCopy(text);
+          }
+        }
+        function fallbackCopy(text) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('Code copied: ' + text);
+          } catch (e) {
+            showToast('Copy failed');
+          }
+          document.body.removeChild(ta);
+        }
+
+        function startTimer() {
+          stopTimer();
+          sessionStartTime = Date.now();
+          callTimerEl.textContent = '00:00';
+          callTimerEl.classList.remove('hidden');
+          timerInterval = setInterval(() => {
+            const secs = Math.floor((Date.now() - sessionStartTime) / 1000);
+            const m = String(Math.floor(secs / 60)).padStart(2, '0');
+            const s = String(secs % 60).padStart(2, '0');
+            callTimerEl.textContent = m + ':' + s;
+          }, 1000);
+        }
+
+        function stopTimer() {
+          if (timerInterval) clearInterval(timerInterval);
+          timerInterval = null;
+          callTimerEl.classList.add('hidden');
+        }
+
+        const EFFECT_LABELS = {
+          hello: 'Hello Wave',
+          snap: 'Snap Disintegrate',
+          vanish: 'Vanish Mist',
+          hearts: 'Floating Hearts',
+          ripple: 'Shockwave Ripple',
+          spark: 'Portal Ring',
+          trail: 'Starlight Trail',
+          glitch: 'Glitch Scanline',
+          spotlight: 'Spotlight Halo',
+          flash: 'Thor Lightning',
+          fireworks: 'Gold Fireworks',
+          matrix: 'Cyber Rain',
+          crown: 'Apex Energy Aura'
+        };
+        const helloParticles = [];
+        const ashParticles = [];
+        const fireworkParticles = [];
+        const matrixCols = Array.from({ length: 34 }, (_, i) => ({
+          x: (i + 0.5) * (CANVAS_W / 34),
+          y: Math.random() * CANVAS_H,
+          speed: 8 + Math.random() * 14,
+          len: 80 + Math.random() * 130
+        }));
+        let lastHelloEmit = 0;
+        let lastAshEmit = 0;
+        let lastFireworkEmit = 0;
+        let snapCooldown = 0;
+        let prevWristX = null;
+        let waveEnergy = 0;
+        let lastSnapDist = 1;
+        let lightningSeed = 0;
+
+        function triggerEffect(type, durationMs, origin) {
+          activeEffect = type;
+          effectHoldUntil = Math.max(effectHoldUntil, Date.now() + (durationMs || 2600));
+          if (origin) {
+            handPoint = origin;
+            pinchPoint = origin;
+            fingerTip = origin;
+          }
+          activeGestureLabel.textContent = EFFECT_LABELS[type] || 'Effect Active';
+          activeGestureBanner.classList.remove('opacity-0');
+        }
+
+        /* --- Fixed Particle & Effect Functions --- */
+        function spawnDust(count) {
+          for (let i = 0; i < count; i++) {
+            dustParticles.push({
+              x: Math.random() * CANVAS_W,
+              y: Math.random() * CANVAS_H,
+              vx: (Math.random() - 0.25) * 6 + 2,
+              vy: -Math.random() * 3.5 - 0.8,
+              size: Math.random() * 5.5 + 1.5,
+              alpha: Math.random() * 0.85 + 0.15,
+              life: 0,
+              maxLife: 45 + Math.random() * 40
+            });
+          }
+        }
+
+        function spawnHeart(x, y) {
+          if (heartParticles.length > 60) return;
+          heartParticles.push({
+            x: x + (Math.random() - 0.5) * 90,
+            y: y + (Math.random() - 0.5) * 40,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: -(2.4 + Math.random() * 2.2),
+            size: 14 + Math.random() * 14,
+            alpha: 0.75 + Math.random() * 0.25,
+            wobble: Math.random() * Math.PI * 2,
+            life: 0,
+            maxLife: 70 + Math.random() * 35
+          });
+        }
+
+        function drawHeart(c, x, y, size) {
+          c.beginPath();
+          const topCurveHeight = size * 0.3;
+          c.moveTo(x, y + topCurveHeight);
+          c.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+          c.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.6, x, y + size);
+          c.bezierCurveTo(x, y + (size + topCurveHeight) / 1.6, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+          c.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+          c.closePath();
+          c.fill();
+        }
+
+        function spawnRipple(x, y) {
+          if (ripples.length > 10) return;
+          ripples.push({
+            x: x,
+            y: y,
+            radius: 18,
+            maxRadius: 340 + Math.random() * 140,
+            width: 2.5 + Math.random() * 2.5,
+            alpha: 1
+          });
+        }
+
+        function spawnSparks(x, y, count) {
+          if (sparkParticles.length > 140) return;
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 4 + Math.random() * 9;
+            sparkParticles.push({
+              x: x,
+              y: y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              life: 0,
+              maxLife: 18 + Math.random() * 16
+            });
+          }
+        }
+
+        function addStarTrail(x, y) {
+          starTrail.push({
+            x: x + (Math.random() - 0.5) * 8,
+            y: y + (Math.random() - 0.5) * 8,
+            size: 10 + Math.random() * 10,
+            life: 0,
+            maxLife: 28
+          });
+          if (starTrail.length > 80) starTrail.shift();
+        }
+
+        function spawnSpotlightMote() {
+          if (spotlightMotes.length > 45) return;
+          spotlightMotes.push({
+            x: handPoint.x + (Math.random() - 0.5) * 520,
+            y: handPoint.y + (Math.random() - 0.5) * 340,
+            vx: (Math.random() - 0.5) * 0.7,
+            vy: -0.6 - Math.random() * 0.9,
+            size: 1.5 + Math.random() * 3,
+            life: 0,
+            maxLife: 65 + Math.random() * 40
+          });
+        }
+
+        /* --- Upgraded 12-Filter Real-Time Funny Face & Lens Warp Engine --- */
+        function applyWarpFilter(type) {
+          if (!hasCamera || !isCamEnabled || rawVideo.readyState < 2) return null;
+          warpSrcCtx.save();
+          warpSrcCtx.clearRect(0, 0, WARP_W, WARP_H);
+          if (isMirrored && !isScreenSharing) {
+            warpSrcCtx.translate(WARP_W, 0);
+            warpSrcCtx.scale(-1, 1);
+          }
+          warpSrcCtx.drawImage(rawVideo, 0, 0, WARP_W, WARP_H);
+          warpSrcCtx.restore();
+
+          const srcImg = warpSrcCtx.getImageData(0, 0, WARP_W, WARP_H);
+          const dstImg = warpDstCtx.createImageData(WARP_W, WARP_H);
+          const src = srcImg.data;
+          const dst = dstImg.data;
+
+          const cx = WARP_W * 0.5;
+          const cy = WARP_H * 0.48;
+          const minDim = Math.min(WARP_W, WARP_H);
+          warpTime += 0.14;
+
+          for (let y = 0; y < WARP_H; y++) {
+            for (let x = 0; x < WARP_W; x++) {
+              let sx = x;
+              let sy = y;
+
+              if (type === 'mirrorface') {
+                sx = x < cx ? x : (WARP_W - 1 - x);
+              } else if (type === 'wavy') {
+                sx = x + Math.sin(y * 0.08 + warpTime) * 14;
+                sy = y + Math.cos(x * 0.06 + warpTime * 0.9) * 10;
+              } else if (type === 'tallstretch') {
+                const dy = (y - cy) / (WARP_H * 0.5);
+                sy = cy + Math.sign(dy) * Math.pow(Math.abs(dy), 1.65) * (WARP_H * 0.5);
+                const dx = x - cx;
+                sx = cx + dx * 1.12;
+              } else if (type === 'bighead') {
+                // Massive swollen head / face bulge covering most of the frame
+                const dx = x - cx;
+                const dy = y - WARP_H * 0.44;
+                const r = minDim * 0.62;
+                const d = Math.hypot(dx, dy);
+                if (d < r && d > 0.001) {
+                  const nd = d / r;
+                  const f = Math.pow(nd, 2.35);
+                  sx = cx + dx * f;
+                  sy = WARP_H * 0.44 + dy * f;
+                }
+              } else if (type === 'bigteeth') {
+                // Extreme wide grin & giant teeth magnification in mouth zone
+                const mx = cx;
+                const my = WARP_H * 0.62;
+                const dx = (x - mx) / (WARP_W * 0.28);
+                const dy = (y - my) / (WARP_H * 0.22);
+                const d2 = dx * dx + dy * dy;
+                if (d2 < 1 && d2 > 0.0001) {
+                  const d = Math.sqrt(d2);
+                  const fx = Math.pow(d, 2.55);
+                  const fy = Math.pow(d, 2.25);
+                  sx = mx + (x - mx) * (fx * 0.85 + 0.15);
+                  sy = my + (y - my) * (fy * 0.85 + 0.15);
+                }
+              } else if (type === 'bigeyes') {
+                // Dual balloon eye bulges
+                const leftX = WARP_W * 0.39;
+                const rightX = WARP_W * 0.61;
+                const eyeY = WARP_H * 0.38;
+                const r = minDim * 0.20;
+                const dl = Math.hypot(x - leftX, y - eyeY);
+                const dr = Math.hypot(x - rightX, y - eyeY);
+                if (dl < r && dl > 0.001) {
+                  const f = Math.pow(dl / r, 2.15);
+                  sx = leftX + (x - leftX) * f;
+                  sy = eyeY + (y - eyeY) * f;
+                } else if (dr < r && dr > 0.001) {
+                  const f = Math.pow(dr / r, 2.15);
+                  sx = rightX + (x - rightX) * f;
+                  sy = eyeY + (y - eyeY) * f;
+                }
+              } else if (type === 'megachin') {
+                // Heavy oversized chin stretching downward
+                const mx = cx;
+                const my = WARP_H * 0.72;
+                const r = minDim * 0.36;
+                const dx = x - mx;
+                const dy = y - my;
+                const d = Math.hypot(dx, dy);
+                if (d < r && d > 0.001) {
+                  const f = Math.pow(d / r, 2.1);
+                  sx = mx + dx * (f * 0.78 + 0.22);
+                  sy = my + dy * (f * 0.92 + 0.08);
+                }
+              } else if (type === 'tinyface') {
+                // Whole face pinched tiny in the center
+                const dx = x - cx;
+                const dy = y - cy;
+                const r = minDim * 0.48;
+                const d = Math.hypot(dx, dy);
+                if (d < r && d > 0.001) {
+                  const f = Math.pow(d / r, 0.34);
+                  sx = cx + dx * f;
+                  sy = cy + dy * f;
+                }
+              } else if (type === 'swirl') {
+                // Twirl vortex right on the face
+                const dx = x - cx;
+                const dy = y - cy;
+                const r = minDim * 0.46;
+                const d = Math.hypot(dx, dy);
+                if (d < r) {
+                  const pct = (r - d) / r;
+                  const angle = pct * pct * 3.8 * Math.sin(warpTime * 0.25 + 1.0);
+                  const s = Math.sin(angle);
+                  const c = Math.cos(angle);
+                  sx = cx + (dx * c - dy * s);
+                  sy = cy + (dx * s + dy * c);
+                }
+              } else {
+                const cyTarget = type === 'bigmouth' ? WARP_H * 0.64 : cy;
+                const radius = minDim * (type === 'bigmouth' ? 0.40 : 0.46);
+                const dx = x - cx;
+                const dy = y - cyTarget;
+                const d = Math.hypot(dx, dy);
+                if (d < radius && d > 0.001) {
+                  const nd = d / radius;
+                  if (type === 'bigmouth') {
+                    const factor = Math.pow(nd, 2.05);
+                    sx = cx + dx * (factor * 0.65 + 0.35);
+                    sy = cyTarget + dy * (factor * 0.85 + 0.15);
+                  } else if (type === 'bulge') {
+                    const factor = Math.pow(nd, 1.85);
+                    sx = cx + dx * factor;
+                    sy = cyTarget + dy * factor;
+                  } else if (type === 'squeeze') {
+                    const factor = Math.pow(nd, 0.45);
+                    sx = cx + dx * factor;
+                    sy = cyTarget + dy * (factor * 0.85 + 0.15);
+                  }
+                }
+              }
+
+              const ix = Math.max(0, Math.min(WARP_W - 1, sx | 0));
+              const iy = Math.max(0, Math.min(WARP_H - 1, sy | 0));
+              const si = (iy * WARP_W + ix) << 2;
+              const di = (y * WARP_W + x) << 2;
+              dst[di] = src[si];
+              dst[di + 1] = src[si + 1];
+              dst[di + 2] = src[si + 2];
+              dst[di + 3] = 255;
+            }
+          }
+          warpDstCtx.putImageData(dstImg, 0, 0);
+          return warpDstCanvas;
+        }
+
+        function updateMicMeter() {
+          if (!micAnalyser || !isMicEnabled) {
+            micRing.style.opacity = '0';
+            micRing.style.transform = 'scale(1)';
+            return;
+          }
+          micAnalyser.getByteFrequencyData(micDataArray);
+          let sum = 0;
+          for (let i = 0; i < micDataArray.length; i++) sum += micDataArray[i];
+          const avg = sum / micDataArray.length;
+          const level = Math.min(1, avg / 55);
+          micRing.style.opacity = level > 0.08 ? String(Math.min(0.85, level)) : '0';
+          micRing.style.transform = 'scale(' + (1 + level * 0.34).toFixed(2) + ')';
+        }
+
+        /* --- Main Render Loop --- */
+        function renderLoop() {
+          if (!studioOpen) {
+            rafId = null;
+            return;
+          }
+          const now = Date.now();
+          const pNow = performance.now();
+
+          frameCount++;
+          if (pNow - lastFpsUpdate >= 1000) {
+            fpsText.textContent = frameCount + ' FPS';
+            frameCount = 0;
+            lastFpsUpdate = pNow;
+          }
+
+          updateMicMeter();
+
+          handDetectedRecently = now - lastHandSeenAt < 650;
+          handDot.className = handDetectedRecently
+            ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]'
+            : 'w-1.5 h-1.5 rounded-full bg-white/30';
+
+          if (activeEffect && now > effectHoldUntil) {
+            activeEffect = null;
+            activeGestureBanner.classList.add('opacity-0');
+          }
+
+          // Fixed: compute glitch shake offsets cleanly
+          const glitchShakeX = activeEffect === 'glitch' ? (Math.random() - 0.5) * 14 : 0;
+          const glitchShakeY = activeEffect === 'glitch' ? (Math.random() - 0.5) * 6 : 0;
+
+          const targetOp = activeEffect === 'snap' ? 0.04 : (activeEffect === 'vanish' ? 0.16 : 1);
+          videoOpacity += (targetOp - videoOpacity) * 0.1;
+
+          ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+
+          if ((hasCamera || isScreenSharing) && (isCamEnabled || isScreenSharing) && rawVideo.readyState >= 2) {
+            ctx.save();
+            ctx.globalAlpha = videoOpacity;
+            ctx.translate(glitchShakeX, glitchShakeY);
+            if (activeWarp && !isScreenSharing) {
+              const warped = applyWarpFilter(activeWarp);
+              if (warped) ctx.drawImage(warped, 0, 0, CANVAS_W, CANVAS_H);
+            } else {
+              if (isMirrored && !isScreenSharing) {
+                ctx.translate(CANVAS_W, 0);
+                ctx.scale(-1, 1);
+              }
+              ctx.drawImage(rawVideo, 0, 0, CANVAS_W, CANVAS_H);
+            }
+            ctx.restore();
+          } else {
+            const grad = ctx.createRadialGradient(CANVAS_W / 2, CANVAS_H / 2, 40, CANVAS_W / 2, CANVAS_H / 2, CANVAS_W * 0.55);
+            grad.addColorStop(0, 'rgba(245,216,154,' + (0.10 * videoOpacity).toFixed(3) + ')');
+            grad.addColorStop(1, 'rgba(5,5,7,1)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+          }
+
+          if (activeEffect === 'vanish' && now - lastDustEmit > 40) { spawnDust(16); lastDustEmit = now; }
+          if (activeEffect === 'hearts' && now - lastHeartEmit > 95) { spawnHeart(handPoint.x, handPoint.y); lastHeartEmit = now; }
+          if (activeEffect === 'ripple' && now - lastRippleEmit > 360) { spawnRipple(handPoint.x, handPoint.y); lastRippleEmit = now; }
+          if (activeEffect === 'spark' && now - lastSparkEmit > 50) { spawnSparks(pinchPoint.x, pinchPoint.y, 10); lastSparkEmit = now; }
+          if (activeEffect === 'trail') {
+            addStarTrail(fingerTip.x, fingerTip.y);
+            if (!handDetectedRecently) {
+              const t = now * 0.003;
+              fingerTip = { x: CANVAS_W / 2 + Math.sin(t) * 260, y: CANVAS_H / 2 + Math.sin(t * 2) * 120 };
+            }
+          }
+          if (activeEffect === 'spotlight' && now - lastMoteEmit > 90) { spawnSpotlightMote(); lastMoteEmit = now; }
+          if (activeEffect === 'hello' && now - lastHelloEmit > 260) {
+            if (helloParticles.length < 16) {
+              helloParticles.push({
+                x: handPoint.x + (Math.random() - 0.5) * 260,
+                y: handPoint.y + (Math.random() - 0.5) * 80,
+                vx: (Math.random() - 0.5) * 1.6,
+                vy: -(2.1 + Math.random() * 1.6),
+                rot: (Math.random() - 0.5) * 0.25,
+                scale: 0.9 + Math.random() * 0.45,
+                life: 0,
+                maxLife: 75 + Math.random() * 25
+              });
+            }
+            lastHelloEmit = now;
+          }
+          if (activeEffect === 'snap' && now - lastAshEmit > 28) {
+            for (let i = 0; i < 26; i++) {
+              if (ashParticles.length > 260) break;
+              ashParticles.push({
+                x: CANVAS_W * (0.28 + Math.random() * 0.44),
+                y: CANVAS_H * (0.12 + Math.random() * 0.78),
+                vx: 2.5 + Math.random() * 7.5,
+                vy: -(0.8 + Math.random() * 4.2),
+                size: 1.5 + Math.random() * 5.2,
+                gold: Math.random() > 0.35,
+                life: 0,
+                maxLife: 38 + Math.random() * 42
+              });
+            }
+            lastAshEmit = now;
+          }
+          if (activeEffect === 'fireworks' && now - lastFireworkEmit > 420) {
+            const fx = CANVAS_W * (0.22 + Math.random() * 0.56);
+            const fy = CANVAS_H * (0.18 + Math.random() * 0.42);
+            for (let i = 0; i < 28; i++) {
+              if (fireworkParticles.length > 200) break;
+              const ang = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.15;
+              const spd = 2.8 + Math.random() * 5.8;
+              fireworkParticles.push({
+                x: fx, y: fy,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                size: 1.8 + Math.random() * 2.4,
+                gold: Math.random() > 0.25,
+                life: 0,
+                maxLife: 42 + Math.random() * 24
+              });
+            }
+            lastFireworkEmit = now;
+          }
+
+          // Render Dust
+          for (let i = dustParticles.length - 1; i >= 0; i--) {
+            const p = dustParticles[i];
+            p.x += p.vx; p.y += p.vy; p.life++;
+            const fade = 1 - p.life / p.maxLife;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha * fade);
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowBlur = 10; ctx.shadowColor = 'rgba(255,255,255,0.75)';
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+            if (p.life >= p.maxLife) dustParticles.splice(i, 1);
+          }
+
+          // Render Hearts
+          for (let i = heartParticles.length - 1; i >= 0; i--) {
+            const h = heartParticles[i];
+            h.wobble += 0.08;
+            h.x += h.vx + Math.sin(h.wobble) * 1.4;
+            h.y += h.vy; h.life++;
+            const fade = 1 - h.life / h.maxLife;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, h.alpha * fade);
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowBlur = 20; ctx.shadowColor = 'rgba(245,216,154,0.8)';
+            drawHeart(ctx, h.x, h.y, h.size);
+            ctx.restore();
+            if (h.life >= h.maxLife) heartParticles.splice(i, 1);
+          }
+
+          // Render Ripples
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const r = ripples[i];
+            r.radius += 11;
+            r.alpha = Math.max(0, 1 - r.radius / r.maxRadius);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,255,255,' + (r.alpha * 0.78).toFixed(3) + ')';
+            ctx.lineWidth = r.width;
+            ctx.shadowBlur = 18; ctx.shadowColor = 'rgba(255,255,255,0.65)';
+            ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+            if (r.radius >= r.maxRadius) ripples.splice(i, 1);
+          }
+
+          // Render Sparks
+          if (activeEffect === 'spark') {
+            ctx.save();
+            const pulse = 36 + Math.sin(now * 0.015) * 12;
+            const halo = ctx.createRadialGradient(pinchPoint.x, pinchPoint.y, 4, pinchPoint.x, pinchPoint.y, pulse * 2.2);
+            halo.addColorStop(0, 'rgba(255,255,255,0.95)');
+            halo.addColorStop(0.35, 'rgba(245,216,154,0.4)');
+            halo.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath(); ctx.arc(pinchPoint.x, pinchPoint.y, pulse * 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(pinchPoint.x, pinchPoint.y, pulse, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          }
+          for (let i = sparkParticles.length - 1; i >= 0; i--) {
+            const s = sparkParticles[i];
+            s.x += s.vx; s.y += s.vy; s.life++;
+            const fade = 1 - s.life / s.maxLife;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,255,255,' + Math.max(0, fade).toFixed(3) + ')';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 2.2, s.y - s.vy * 2.2); ctx.stroke();
+            ctx.restore();
+            if (s.life >= s.maxLife) sparkParticles.splice(i, 1);
+          }
+
+          // Render Star Trail
+          for (let i = starTrail.length - 1; i >= 0; i--) {
+            const st = starTrail[i];
+            st.life++;
+            const fade = 1 - st.life / st.maxLife;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, fade);
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowBlur = 18; ctx.shadowColor = '#f5d89a';
+            ctx.beginPath(); ctx.arc(st.x, st.y, st.size * fade, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+            if (st.life >= st.maxLife) starTrail.splice(i, 1);
+          }
+
+          // Render Upgraded Glitch / Scanline with actual frame slice displacement
+          if (activeEffect === 'glitch') {
+            ctx.save();
+            for (let i = 0; i < 6; i++) {
+              const sy = Math.floor(Math.random() * CANVAS_H);
+              const sh = Math.floor(Math.random() * 28 + 8);
+              const ox = (Math.random() - 0.5) * 48;
+              try {
+                ctx.drawImage(mainCanvas, 0, sy, CANVAS_W, sh, ox, sy, CANVAS_W, sh);
+              } catch (e) {}
+              ctx.fillStyle = 'rgba(255,255,255,0.08)';
+              ctx.fillRect(ox, sy, CANVAS_W, 2);
+            }
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            for (let y = 0; y < CANVAS_H; y += 6) ctx.fillRect(0, y, CANVAS_W, 2);
+            ctx.restore();
+          }
+
+          // Render Spotlight Halo
+          if (activeEffect === 'spotlight') {
+            ctx.save();
+            const spot = ctx.createRadialGradient(handPoint.x, handPoint.y, 40, handPoint.x, handPoint.y, 420);
+            spot.addColorStop(0, 'rgba(255,255,255,0.22)');
+            spot.addColorStop(0.55, 'rgba(0,0,0,0.18)');
+            spot.addColorStop(1, 'rgba(0,0,0,0.82)');
+            ctx.fillStyle = spot;
+            ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+            ctx.restore();
+          }
+          for (let i = spotlightMotes.length - 1; i >= 0; i--) {
+            const m = spotlightMotes[i];
+            m.x += m.vx; m.y += m.vy; m.life++;
+            const fade = Math.sin((m.life / m.maxLife) * Math.PI);
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, fade * 0.85);
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowBlur = 12; ctx.shadowColor = '#f5d89a';
+            ctx.beginPath(); ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+            if (m.life >= m.maxLife) spotlightMotes.splice(i, 1);
+          }
+
+          // Render Hello Wave Badges
+          for (let i = helloParticles.length - 1; i >= 0; i--) {
+            const h = helloParticles[i];
+            h.x += h.vx; h.y += h.vy; h.life++;
+            const fade = Math.sin((h.life / h.maxLife) * Math.PI);
+            const waveAngle = h.rot + Math.sin(h.life * 0.35) * 0.16;
+            ctx.save();
+            ctx.translate(h.x, h.y);
+            ctx.rotate(waveAngle);
+            ctx.scale(h.scale, h.scale);
+            ctx.globalAlpha = Math.max(0, fade);
+            ctx.fillStyle = 'rgba(18, 18, 22, 0.85)';
+            ctx.strokeStyle = 'rgba(245, 216, 154, 0.9)';
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 18;
+            ctx.shadowColor = 'rgba(245, 216, 154, 0.5)';
+            ctx.beginPath();
+            if (ctx.roundRect) {
+              ctx.roundRect(-62, -22, 124, 44, 22);
+            } else {
+              ctx.rect(-62, -22, 124, 44);
+            }
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#f5d89a';
+            ctx.font = '700 18px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('HELLO  👋', 0, 1);
+            ctx.restore();
+            if (h.life >= h.maxLife) helloParticles.splice(i, 1);
+          }
+
+          // Render Snap Disintegration Ash (Thanos / Thor Dust Away)
+          for (let i = ashParticles.length - 1; i >= 0; i--) {
+            const a = ashParticles[i];
+            a.x += a.vx; a.y += a.vy; a.vx *= 1.015; a.life++;
+            const fade = 1 - a.life / a.maxLife;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, fade * 0.95);
+            ctx.fillStyle = a.gold ? '#f5d89a' : '#d4d4d8';
+            ctx.shadowBlur = a.gold ? 12 : 4;
+            ctx.shadowColor = a.gold ? '#f5d89a' : '#ffffff';
+            ctx.fillRect(a.x, a.y, a.size, a.size);
+            ctx.restore();
+            if (a.life >= a.maxLife) ashParticles.splice(i, 1);
+          }
+
+          // Render Gold Fireworks
+          for (let i = fireworkParticles.length - 1; i >= 0; i--) {
+            const fw = fireworkParticles[i];
+            fw.x += fw.vx; fw.y += fw.vy; fw.vy += 0.08; fw.life++;
+            const fade = 1 - fw.life / fw.maxLife;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, fade);
+            ctx.fillStyle = fw.gold ? '#f5d89a' : '#ffffff';
+            ctx.shadowBlur = 14;
+            ctx.shadowColor = fw.gold ? '#f5d89a' : '#ffffff';
+            ctx.beginPath(); ctx.arc(fw.x, fw.y, fw.size, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+            if (fw.life >= fw.maxLife) fireworkParticles.splice(i, 1);
+          }
+
+          // Render Thor Lightning Bolt Flash
+          if (activeEffect === 'flash') {
+            lightningSeed++;
+            const isStrike = lightningSeed % 6 < 2;
+            ctx.save();
+            if (isStrike) {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+              ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+            }
+            ctx.strokeStyle = '#ffffff';
+            ctx.shadowBlur = 28; ctx.shadowColor = '#f5d89a';
+            ctx.lineWidth = isStrike ? 6 : 3;
+            ctx.beginPath();
+            let lx = handPoint.x + (Math.random() - 0.5) * 80;
+            let ly = 0;
+            ctx.moveTo(lx, ly);
+            for (let step = 0; step < 9; step++) {
+              lx += (Math.random() - 0.5) * 110;
+              ly += CANVAS_H / 8.5;
+              ctx.lineTo(lx, ly);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Render Cyber Matrix Rain
+          if (activeEffect === 'matrix') {
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+            ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+            for (let i = 0; i < matrixCols.length; i++) {
+              const col = matrixCols[i];
+              col.y += col.speed;
+              if (col.y - col.len > CANVAS_H) col.y = -Math.random() * 140;
+              const grad = ctx.createLinearGradient(0, col.y - col.len, 0, col.y);
+              grad.addColorStop(0, 'rgba(245,216,154,0)');
+              grad.addColorStop(0.85, 'rgba(245,216,154,0.7)');
+              grad.addColorStop(1, 'rgba(255,255,255,0.95)');
+              ctx.strokeStyle = grad;
+              ctx.lineWidth = 2.5;
+              ctx.beginPath(); ctx.moveTo(col.x, col.y - col.len); ctx.lineTo(col.x, col.y); ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Render Apex Energy Aura / Crown (2 Open Hands)
+          if (activeEffect === 'crown') {
+            ctx.save();
+            const pulse = 1 + Math.sin(now * 0.008) * 0.06;
+            const cx = CANVAS_W * 0.5;
+            const cy = CANVAS_H * 0.22;
+            const aura = ctx.createRadialGradient(cx, CANVAS_H * 0.45, 40, cx, CANVAS_H * 0.45, 460 * pulse);
+            aura.addColorStop(0, 'rgba(245, 216, 154, 0.22)');
+            aura.addColorStop(0.6, 'rgba(245, 216, 154, 0.06)');
+            aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = aura;
+            ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+            ctx.translate(cx, cy);
+            ctx.scale(pulse, pulse);
+            ctx.strokeStyle = '#f5d89a';
+            ctx.lineWidth = 4;
+            ctx.shadowBlur = 24; ctx.shadowColor = '#f5d89a';
+            ctx.beginPath();
+            ctx.moveTo(-78, 36); ctx.lineTo(-92, -16); ctx.lineTo(-36, 12);
+            ctx.lineTo(0, -44); ctx.lineTo(36, 12); ctx.lineTo(92, -16); ctx.lineTo(78, 36);
+            ctx.closePath();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Optional Bright White Background Backup (smooth luminous whiteout)
+          const whiteTarget = (whiteBackupEnabled || activeEffect === 'whiteout') ? 0.94 : 0;
+          whiteFadeAlpha += (whiteTarget - whiteFadeAlpha) * 0.12;
+          if (whiteFadeAlpha > 0.01) {
+            ctx.save();
+            const wg = ctx.createRadialGradient(
+              CANVAS_W * 0.5, CANVAS_H * 0.5, 60,
+              CANVAS_W * 0.5, CANVAS_H * 0.5, CANVAS_W * 0.72
+            );
+            wg.addColorStop(0, 'rgba(255, 255, 255, ' + Math.min(1, whiteFadeAlpha * 0.92).toFixed(3) + ')');
+            wg.addColorStop(1, 'rgba(248, 248, 252, ' + Math.min(1, whiteFadeAlpha * 1.02).toFixed(3) + ')');
+            ctx.fillStyle = wg;
+            ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+            ctx.restore();
+          }
+
+          if (mode === 'call') {
+            pipCtx.drawImage(mainCanvas, 0, 0, pipCanvas.width, pipCanvas.height);
+          }
+
+          rafId = requestAnimationFrame(renderLoop);
+        }
+
+        function dist(a, b) {
+          return Math.hypot(a.x - b.x, a.y - b.y);
+        }
+
+        function onHandResults(results) {
+          if (!studioOpen || !aiTrackingEnabled || isScreenSharing || !results.multiHandLandmarks || !results.multiHandLandmarks.length) {
+            prevWristX = null;
+            waveEnergy *= 0.85;
+            return;
+          }
+          const now = Date.now();
+          lastHandSeenAt = now;
+          const mapX = (nx) => (isMirrored ? (1 - nx) : nx) * CANVAS_W;
+          const mapY = (ny) => ny * CANVAS_H;
+
+          // --- TWO-HAND GESTURES ---
+          if (results.multiHandLandmarks.length >= 2) {
+            const h1 = results.multiHandLandmarks[0];
+            const h2 = results.multiHandLandmarks[1];
+            const idxGap = dist(h1[8], h2[8]);
+            const thmGap = dist(h1[4], h2[4]);
+            const midX = mapX((h1[8].x + h2[8].x) / 2);
+            const midY = mapY((h1[8].y + h2[8].y) / 2);
+
+            if (idxGap < 0.14 && thmGap < 0.14) {
+              triggerEffect('hearts', 1500, { x: midX, y: midY });
+              return;
+            }
+            const h1Open = h1[8].y < h1[6].y && h1[12].y < h1[10].y && h1[16].y < h1[14].y && h1[20].y < h1[18].y;
+            const h2Open = h2[8].y < h2[6].y && h2[12].y < h2[10].y && h2[16].y < h2[14].y && h2[20].y < h2[18].y;
+            if (h1Open && h2Open) {
+              triggerEffect('crown', 1600, { x: CANVAS_W / 2, y: CANVAS_H / 2 });
+              return;
+            }
+          }
+
+          // --- SINGLE-HAND GESTURES & MOTION ---
+          const lm = results.multiHandLandmarks[0];
+          const palm = { x: mapX(lm[9].x), y: mapY(lm[9].y) };
+          const wristX = lm[0].x;
+          const thumbTip = lm[4];
+          const indexTip = lm[8];
+          const middleTip = lm[12];
+          const pinchPos = { x: mapX((thumbTip.x + indexTip.x) / 2), y: mapY((thumbTip.y + indexTip.y) / 2) };
+          const pointerPos = { x: mapX(indexTip.x), y: mapY(indexTip.y) };
+
+          const indexUp = lm[8].y < lm[6].y;
+          const middleUp = lm[12].y < lm[10].y;
+          const ringUp = lm[16].y < lm[14].y;
+          const pinkyUp = lm[20].y < lm[18].y;
+          const thumbOut = Math.abs(lm[4].x - lm[2].x) > 0.065;
+          const thumbUp = lm[4].y < lm[3].y && lm[4].y < lm[2].y;
+
+          const pinchIdxDist = dist(thumbTip, indexTip);
+          const snapDist = dist(thumbTip, middleTip);
+
+          // Wave Hello Motion Detection (side-to-side wrist velocity with open hand)
+          if (prevWristX !== null) {
+            const dx = Math.abs(wristX - prevWristX);
+            if (indexUp && middleUp && ringUp && pinkyUp && dx > 0.032) {
+              waveEnergy = Math.min(1.5, waveEnergy + dx * 6.5);
+            } else {
+              waveEnergy *= 0.8;
+            }
+          }
+          prevWristX = wristX;
+
+          if (waveEnergy > 0.52 && indexUp && middleUp && ringUp && pinkyUp) {
+            triggerEffect('hello', 1500, palm);
+            return;
+          }
+
+          // Finger Snap Detection (Thumb + Middle pinch OR fast snap release)
+          if ((snapDist < 0.052 || (lastSnapDist < 0.06 && snapDist > 0.105)) && now > snapCooldown) {
+            triggerEffect('snap', 2800, palm);
+            snapCooldown = now + 1800;
+            lastSnapDist = snapDist;
+            return;
+          }
+          lastSnapDist = snapDist;
+
+          if (pinchIdxDist < 0.055) triggerEffect('spark', 950, pinchPos);
+          else if (thumbOut && pinkyUp && !indexUp && !middleUp && !ringUp) triggerEffect('flash', 1200, palm);
+          else if (indexUp && middleUp && ringUp && pinkyUp && !thumbOut) triggerEffect('fireworks', 1300, palm);
+          else if (indexUp && middleUp && ringUp && pinkyUp) triggerEffect('vanish', 1100, palm);
+          else if (indexUp && middleUp && ringUp && !pinkyUp) triggerEffect('matrix', 1100, palm);
+          else if (indexUp && middleUp && !ringUp && !pinkyUp) triggerEffect('hearts', 1100, palm);
+          else if (indexUp && pinkyUp && !middleUp && !ringUp) triggerEffect('glitch', 1000, palm);
+          else if (indexUp && !middleUp && !ringUp && !pinkyUp) triggerEffect('trail', 950, pointerPos);
+          else if (thumbUp && !indexUp && !middleUp && !ringUp && !pinkyUp) triggerEffect('spotlight', 1100, palm);
+          else if (!indexUp && !middleUp && !ringUp && !pinkyUp) triggerEffect('ripple', 1000, palm);
+        }
+
+        async function initMedia() {
+          if (rawStream) return;
+          try {
+            rawStream = await navigator.mediaDevices.getUserMedia({
+              video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+              audio: true
+            });
+            rawVideo.srcObject = rawStream;
+            await rawVideo.play();
+            hasCamera = true;
+            mediaStatusNote.textContent = 'End-to-End Encrypted • Peer-to-Peer HD';
+
+            // Setup live mic meter
+            try {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              micAudioCtx = new AudioCtx();
+              const srcNode = micAudioCtx.createMediaStreamSource(rawStream);
+              micAnalyser = micAudioCtx.createAnalyser();
+              micAnalyser.fftSize = 64;
+              micDataArray = new Uint8Array(micAnalyser.frequencyBinCount);
+              srcNode.connect(micAnalyser);
+            } catch (e) {}
+          } catch (err) {
+            hasCamera = false;
+            mediaStatusNote.textContent = 'Camera unavailable — effects & audio studio active';
+          }
+
+          outgoingStream = mainCanvas.captureStream(30);
+          if (rawStream) {
+            rawStream.getAudioTracks().forEach((track) => outgoingStream.addTrack(track));
+          }
+
+          if (hasCamera && !mpStarted && typeof Hands !== 'undefined' && typeof Camera !== 'undefined') {
+            mpStarted = true;
+            try {
+              const hands = new Hands({
+                locateFile: (file) => 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/' + file
+              });
+              hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.62, minTrackingConfidence: 0.58 });
+              hands.onResults(onHandResults);
+              const mpCamera = new Camera(rawVideo, {
+                onFrame: async () => {
+                  if (studioOpen && aiTrackingEnabled && isCamEnabled && !isScreenSharing && rawVideo.readyState >= 2) {
+                    await hands.send({ image: rawVideo });
+                  }
+                },
+                width: 640,
+                height: 480
+              });
+              mpCamera.start();
+            } catch (e) {}
+          }
+        }
+
+        function initPeer() {
+          if (peer && !peer.destroyed) return;
+          if (typeof Peer === 'undefined') {
+            setStatus('Offline', 'idle');
+            mediaStatusNote.textContent = 'PeerJS failed to load — offline preview available';
+            return;
+          }
+          const desiredId = generateShortCode();
+          peer = new Peer(desiredId, {
+            config: {
+              iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+              ]
+            }
+          });
+          peer.on('open', (id) => {
+            myPeerId = id;
+            topPeerId.textContent = id;
+            panelPeerId.textContent = id;
+            if (mode === 'lobby') setStatus('Ready', 'ready');
+          });
+          peer.on('call', (incoming) => {
+            if (currentCall || mode === 'test') { incoming.close(); return; }
+            pendingCall = incoming;
+            callerIdDisplay.textContent = incoming.peer;
+            incomingCallModal.classList.remove('ether-panel-hidden');
+            setStatus('Incoming', 'ready');
+          });
+          peer.on('connection', (conn) => setupDataConnection(conn));
+          peer.on('error', (err) => {
+            if (err.type === 'peer-unavailable') showToast('Code not found or partner offline');
+            else if (err.type === 'unavailable-id') {
+              peer.destroy();
+              peer = null;
+              initPeer();
+              return;
+            } else {
+              showToast('Connection issue: ' + err.type);
+            }
+            if (mode === 'lobby') setStatus('Ready', 'ready');
+          });
+        }
+
+        function appendChatBubble(sender, text, isSelf) {
+          if (!chatHasFirstMsg) {
+            chatMessages.innerHTML = '';
+            chatHasFirstMsg = true;
+          }
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-col ' + (isSelf ? 'items-end' : 'items-start');
+          const bubble = document.createElement('div');
+          bubble.className = isSelf
+            ? 'max-w-[85%] rounded-2xl rounded-br-md px-3 py-2 bg-white text-black font-medium break-words'
+            : 'max-w-[85%] rounded-2xl rounded-bl-md px-3 py-2 bg-white/10 border border-white/10 text-white break-words';
+          bubble.textContent = text;
+          const meta = document.createElement('span');
+          meta.className = 'text-[9px] text-white/35 mt-0.5 px-1';
+          meta.textContent = sender;
+          wrap.appendChild(bubble);
+          wrap.appendChild(meta);
+          chatMessages.appendChild(wrap);
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function setupDataConnection(conn) {
+          dataConn = conn;
+          conn.on('data', (payload) => {
+            if (!payload) return;
+            if (payload.type === 'warp') {
+              // Silent: apply without showing any banner/toast to partner
+              activeWarp = payload.filter === 'clear' ? null : payload.filter;
+            } else if (payload.type === 'silent_fx') {
+              // Silent remote camera effect (no banner shown)
+              if (payload.effect === 'whiteout') {
+                whiteBackupEnabled = !whiteBackupEnabled;
+              } else {
+                activeEffect = payload.effect === 'clear' ? null : payload.effect;
+                effectHoldUntil = payload.effect === 'clear' ? 0 : Date.now() + 4500;
+              }
+            } else if (payload.type === 'chat' && typeof payload.text === 'string') {
+              appendChatBubble(conn.peer || 'Partner', payload.text, false);
+              if (!drawerOpen || activeTab !== 'chat') {
+                chatUnreadDot.classList.remove('hidden');
+              }
+            }
+          });
+          conn.on('close', () => { if (dataConn === conn) dataConn = null; });
+        }
+
+        let privateUnlocked = false;
+        let lastRemoteWarp = 'clear';
+        let tapCount = 0;
+        let tapTimer = null;
+
+        function highlightPrivateWarp(wp) {
+          overlay.querySelectorAll('.ether-warp-btn').forEach((b) => {
+            const match = b.getAttribute('data-ether-warp') === wp;
+            b.classList.toggle('bg-amber-200', match && wp !== 'clear');
+            b.classList.toggle('text-black', match && wp !== 'clear');
+            b.classList.toggle('border-amber-200', match && wp !== 'clear');
+          });
+        }
+
+        function applyOrSendWarp(filter) {
+          lastRemoteWarp = filter || 'clear';
+          highlightPrivateWarp(lastRemoteWarp);
+          if (mode === 'call' && dataConn && dataConn.open) {
+            dataConn.send({ type: 'warp', filter: lastRemoteWarp });
+          } else {
+            activeWarp = lastRemoteWarp === 'clear' ? null : lastRemoteWarp;
+          }
+        }
+
+        function togglePrivatePanel(force) {
+          privateUnlocked = typeof force === 'boolean' ? force : !privateUnlocked;
+          privateModeLabel.textContent = mode === 'call' ? 'Private • Remote' : 'Private • Preview';
+          privatePanel.classList.toggle('hidden', !privateUnlocked);
+        }
+
+        function handleSecretCommand(rawCode) {
+          const code = rawCode.trim().toUpperCase();
+          const MAP = {
+            '99': 'bigmouth', 'MOUTH': 'bigmouth',
+            '98': 'bighead', 'HEAD': 'bighead',
+            '97': 'bigteeth', 'TEETH': 'bigteeth',
+            '96': 'bigeyes', 'EYES': 'bigeyes',
+            '95': 'megachin', 'CHIN': 'megachin',
+            '88': 'bulge', 'BULGE': 'bulge',
+            '77': 'squeeze', 'ALIEN': 'squeeze',
+            '66': 'wavy', 'WAVE': 'wavy',
+            '55': 'swirl', 'TWIRL': 'swirl',
+            '44': 'mirrorface', 'MIRROR': 'mirrorface',
+            '33': 'tinyface', 'TINY': 'tinyface',
+            '22': 'tallstretch', 'TALL': 'tallstretch',
+            '00': 'clear', 'RESET': 'clear'
+          };
+          const filter = MAP[code];
+          if (!filter) return;
+          applyOrSendWarp(filter);
+        }
+
+        brandBadge.addEventListener('click', () => {
+          tapCount++;
+          clearTimeout(tapTimer);
+          if (tapCount >= 3) {
+            tapCount = 0;
+            togglePrivatePanel();
+          } else {
+            tapTimer = setTimeout(() => { tapCount = 0; }, 650);
+          }
+        });
+
+        closePrivateBtn.addEventListener('click', () => togglePrivatePanel(false));
+
+        window.addEventListener('keydown', (e) => {
+          if (!studioOpen) return;
+          if (e.shiftKey && (e.key === 'F' || e.key === 'f') && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+            e.preventDefault();
+            togglePrivatePanel();
+          } else if (e.key === 'Escape' && privateUnlocked) {
+            togglePrivatePanel(false);
+          }
+        });
+
+        overlay.querySelectorAll('.ether-remote-fx-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const fx = btn.getAttribute('data-ether-remote-fx');
+            if (mode === 'call' && dataConn && dataConn.open) {
+              dataConn.send({ type: 'silent_fx', effect: fx });
+            } else if (fx === 'whiteout') {
+              whiteBackupEnabled = !whiteBackupEnabled;
+              whiteBackupCheckbox.checked = whiteBackupEnabled;
+            } else {
+              activeEffect = fx;
+              effectHoldUntil = Date.now() + 4500;
+            }
+          });
+        });
+
+        function stopScreenShare() {
+          if (!isScreenSharing) return;
+          if (screenStream) {
+            screenStream.getTracks().forEach((t) => t.stop());
+            screenStream = null;
+          }
+          isScreenSharing = false;
+          screenShareBtn.classList.remove('active');
+          if (rawStream) {
+            rawVideo.srcObject = rawStream;
+            rawVideo.play().catch(() => {});
+          }
+          showToast('Screen share stopped');
+        }
+
+        function enterTestMode() {
+          mode = 'test';
+          activeEffect = null;
+          activeWarp = null;
+          effectHoldUntil = 0;
+          activeGestureBanner.classList.add('opacity-0');
+          connectionPanel.classList.add('ether-panel-hidden');
+          incomingCallModal.classList.add('ether-panel-hidden');
+          testModeBadge.classList.remove('hidden');
+          telemetryPill.classList.remove('hidden');
+          telemetryPill.classList.add('flex');
+          remotePreviewBadge.classList.remove('hidden');
+          pipContainer.classList.add('hidden');
+          remoteVideo.classList.add('opacity-0');
+          endCallBtn.classList.remove('opacity-40', 'pointer-events-none');
+          setStatus('Studio Active', 'test');
+          startTimer();
+          toggleDrawer(true);
+          showToast('Test Mode active — camera clean by default');
+        }
+
+        function exitToLobby(msg) {
+          stopScreenShare();
+          if (currentCall) { try { currentCall.close(); } catch (e) {} currentCall = null; }
+          if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
+          mode = 'lobby';
+          activeWarp = null;
+          activeEffect = null;
+          effectHoldUntil = 0;
+          activeGestureBanner.classList.add('opacity-0');
+          stopTimer();
+          testModeBadge.classList.add('hidden');
+          telemetryPill.classList.add('hidden');
+          telemetryPill.classList.remove('flex');
+          remotePreviewBadge.classList.add('hidden');
+          privatePanel.classList.add('hidden');
+          pipContainer.classList.add('hidden');
+          remoteVideo.srcObject = null;
+          remoteVideo.classList.add('opacity-0');
+          connectionPanel.classList.remove('ether-panel-hidden');
+          endCallBtn.classList.add('opacity-40', 'pointer-events-none');
+          toggleDrawer(false);
+          setStatus(peer && peer.open ? 'Ready' : 'Initializing', peer && peer.open ? 'ready' : 'idle');
+          if (msg) showToast(msg);
+        }
+
+        function attachCallListeners(call) {
+          currentCall = call;
+          mode = 'call';
+          connectionPanel.classList.add('ether-panel-hidden');
+          incomingCallModal.classList.add('ether-panel-hidden');
+          testModeBadge.classList.add('hidden');
+          remotePreviewBadge.classList.add('hidden');
+          telemetryPill.classList.remove('hidden');
+          telemetryPill.classList.add('flex');
+          pipContainer.classList.remove('hidden');
+          endCallBtn.classList.remove('opacity-40', 'pointer-events-none');
+          setStatus('Connected', 'live');
+          startTimer();
+
+          call.on('stream', (remoteStream) => {
+            remoteVideo.srcObject = remoteStream;
+            remoteVideo.classList.remove('opacity-0');
+          });
+          call.on('close', () => exitToLobby('Call ended'));
+          call.on('error', () => exitToLobby('Call disconnected'));
+        }
+
+        function toggleDrawer(force) {
+          drawerOpen = typeof force === 'boolean' ? force : !drawerOpen;
+          effectsDrawerBtn.classList.toggle('active', drawerOpen);
+          effectsDrawer.classList.toggle('translate-x-[120%]', !drawerOpen);
+          effectsDrawer.classList.toggle('opacity-0', !drawerOpen);
+          effectsDrawer.classList.toggle('pointer-events-none', !drawerOpen);
+          if (drawerOpen && activeTab === 'chat') chatUnreadDot.classList.add('hidden');
+        }
+
+        function switchDrawerTab(tab) {
+          activeTab = tab;
+          const isEffects = tab === 'effects';
+          effectsPane.classList.toggle('hidden', !isEffects);
+          chatPane.classList.toggle('hidden', isEffects);
+          tabEffectsBtn.className = isEffects
+            ? 'px-3 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wider bg-white text-black transition cursor-pointer'
+            : 'px-3 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wider text-white/70 hover:text-white transition cursor-pointer';
+          tabChatBtn.className = !isEffects
+            ? 'px-3 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wider bg-white text-black transition cursor-pointer flex items-center gap-1'
+            : 'px-3 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wider text-white/70 hover:text-white transition cursor-pointer flex items-center gap-1';
+          if (!isEffects) chatUnreadDot.classList.add('hidden');
+        }
+
+        async function openStudio() {
+          if (studioOpen) return;
+          studioOpen = true;
+          if (typeof setSoundState === 'function') setSoundState(false);
+          overlay.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+          setStatus('Initializing', 'idle');
+          if (!rafId) rafId = requestAnimationFrame(renderLoop);
+          await initMedia();
+          initPeer();
+        }
+
+        function closeStudio() {
+          if (!studioOpen) return;
+          exitToLobby();
+          studioOpen = false;
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+          if (rawStream) {
+            rawStream.getTracks().forEach((t) => t.stop());
+            rawStream = null;
+          }
+          if (micAudioCtx) {
+            micAudioCtx.close().catch(() => {});
+            micAudioCtx = null;
+            micAnalyser = null;
+          }
+          if (peer && !peer.destroyed) {
+            try { peer.destroy(); } catch (e) {}
+            peer = null;
+          }
+          hasCamera = false;
+          outgoingStream = null;
+          topPeerId.textContent = '------';
+          panelPeerId.textContent = '------';
+          overlay.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+
+        /* --- Listeners --- */
+        openDesktopBtn.addEventListener('click', openStudio);
+        if (openMobileBtn) openMobileBtn.addEventListener('click', openStudio);
+        closeBtn.addEventListener('click', closeStudio);
+
+        topCopyBtn.addEventListener('click', () => copyCode(myPeerId));
+        panelCopyBtn.addEventListener('click', () => copyCode(myPeerId));
+
+        connectBtn.addEventListener('click', () => {
+          const targetId = partnerCodeInput.value.trim().toUpperCase();
+          if (!targetId) { showToast('Enter a partner room code'); return; }
+          if (targetId === 'TEST00' || targetId === 'TEST') { enterTestMode(); return; }
+          if (targetId === myPeerId) { showToast('Cannot call your own code'); return; }
+          if (!peer || !outgoingStream) { showToast('Still initializing...'); return; }
+          showToast('Calling ' + targetId + '...');
+          const conn = peer.connect(targetId);
+          setupDataConnection(conn);
+          const call = peer.call(targetId, outgoingStream);
+          attachCallListeners(call);
+        });
+
+        partnerCodeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') connectBtn.click();
+        });
+
+        secretCmdInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            handleSecretCommand(secretCmdInput.value);
+            secretCmdInput.value = '';
+            secretCmdInput.blur();
+          }
+        });
+
+        acceptCallBtn.addEventListener('click', () => {
+          if (!pendingCall || !outgoingStream) return;
+          pendingCall.answer(outgoingStream);
+          attachCallListeners(pendingCall);
+          pendingCall = null;
+        });
+
+        declineCallBtn.addEventListener('click', () => {
+          if (pendingCall) { pendingCall.close(); pendingCall = null; }
+          incomingCallModal.classList.add('ether-panel-hidden');
+          setStatus('Ready', 'ready');
+        });
+
+        endCallBtn.addEventListener('click', () => exitToLobby(mode === 'test' ? 'Exited Test Mode' : 'Call ended'));
+
+        toggleMicBtn.addEventListener('click', () => {
+          isMicEnabled = !isMicEnabled;
+          if (rawStream) rawStream.getAudioTracks().forEach((t) => { t.enabled = isMicEnabled; });
+          micOnIcon.classList.toggle('hidden', !isMicEnabled);
+          micOffIcon.classList.toggle('hidden', isMicEnabled);
+          toggleMicBtn.classList.toggle('active', !isMicEnabled);
+          showToast(isMicEnabled ? 'Microphone unmuted' : 'Microphone muted');
+        });
+
+        toggleCamBtn.addEventListener('click', () => {
+          isCamEnabled = !isCamEnabled;
+          camOnIcon.classList.toggle('hidden', !isCamEnabled);
+          camOffIcon.classList.toggle('hidden', isCamEnabled);
+          toggleCamBtn.classList.toggle('active', !isCamEnabled);
+          pipCamOff.classList.toggle('opacity-0', isCamEnabled);
+          showToast(isCamEnabled ? 'Camera on' : 'Camera off');
+        });
+
+        screenShareBtn.addEventListener('click', async () => {
+          if (isScreenSharing) { stopScreenShare(); return; }
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+            showToast('Screen share not supported on this device');
+            return;
+          }
+          try {
+            screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+            isScreenSharing = true;
+            screenShareBtn.classList.add('active');
+            rawVideo.srcObject = screenStream;
+            await rawVideo.play();
+            const vt = screenStream.getVideoTracks()[0];
+            if (vt) vt.addEventListener('ended', stopScreenShare);
+            showToast('Sharing screen');
+          } catch (e) {
+            showToast('Screen share cancelled');
+          }
+        });
+
+        mirrorBtn.addEventListener('click', () => {
+          isMirrored = !isMirrored;
+          mirrorBtn.classList.toggle('active', !isMirrored);
+          showToast(isMirrored ? 'Mirror mode on' : 'Mirror mode off');
+        });
+
+        snapshotBtn.addEventListener('click', () => {
+          try {
+            const link = document.createElement('a');
+            link.download = 'TCW-ETHER-' + Date.now() + '.png';
+            link.href = mainCanvas.toDataURL('image/png');
+            link.click();
+            showToast('Snapshot saved');
+          } catch (e) {
+            showToast('Snapshot failed');
+          }
+        });
+
+        effectsDrawerBtn.addEventListener('click', () => toggleDrawer());
+        closeDrawerBtn.addEventListener('click', () => toggleDrawer(false));
+        tabEffectsBtn.addEventListener('click', () => switchDrawerTab('effects'));
+        tabChatBtn.addEventListener('click', () => switchDrawerTab('chat'));
+
+        chatForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const msg = chatInput.value.trim();
+          if (!msg) return;
+          appendChatBubble('You', msg, true);
+          if (dataConn && dataConn.open) {
+            dataConn.send({ type: 'chat', text: msg });
+          } else if (mode === 'test') {
+            setTimeout(() => appendChatBubble('Preview', 'Echo: ' + msg, false), 300);
+          }
+          chatInput.value = '';
+        });
+
+        aiToggleCheckbox.addEventListener('change', (e) => {
+          aiTrackingEnabled = e.target.checked;
+          showToast(aiTrackingEnabled ? 'AI hand tracking on' : 'AI hand tracking paused');
+        });
+
+        whiteBackupCheckbox.addEventListener('change', (e) => {
+          whiteBackupEnabled = e.target.checked;
+          showToast(whiteBackupEnabled ? 'Bright white backup on' : 'Bright white backup off');
+        });
+
+        overlay.querySelectorAll('.ether-effect-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const ef = btn.getAttribute('data-ether-effect');
+            triggerEffect(ef, 3200, { x: CANVAS_W / 2, y: CANVAS_H / 2 });
+          });
+        });
+
+        overlay.querySelectorAll('.ether-warp-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const wp = btn.getAttribute('data-ether-warp');
+            applyOrSendWarp(wp);
+          });
+        });
+
+        clearEffectBtn.addEventListener('click', () => {
+          activeEffect = null;
+          activeWarp = null;
+          whiteBackupEnabled = false;
+          whiteBackupCheckbox.checked = false;
+          effectHoldUntil = 0;
+          activeGestureBanner.classList.add('opacity-0');
+          showToast('Effects cleared');
+        });
+
+        // Draggable PiP (Mouse + Touch)
+        let isDragging = false;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        function startDrag(cx, cy) {
+          const rect = pipContainer.getBoundingClientRect();
+          isDragging = true;
+          dragOffsetX = cx - rect.left;
+          dragOffsetY = cy - rect.top;
+          pipContainer.style.right = 'auto';
+          pipContainer.style.bottom = 'auto';
+        }
+        function moveDrag(cx, cy) {
+          if (!isDragging) return;
+          const maxX = window.innerWidth - pipContainer.offsetWidth - 8;
+          const maxY = window.innerHeight - pipContainer.offsetHeight - 8;
+          pipContainer.style.left = Math.max(8, Math.min(maxX, cx - dragOffsetX)) + 'px';
+          pipContainer.style.top = Math.max(8, Math.min(maxY, cy - dragOffsetY)) + 'px';
+        }
+        pipContainer.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => { isDragging = false; });
+        pipContainer.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+          if (isDragging && e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', () => { isDragging = false; });
       })();
     })();
   </script>
