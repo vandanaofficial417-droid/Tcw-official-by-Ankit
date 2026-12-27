@@ -3252,7 +3252,7 @@
           // Render Cyber Matrix Rain
           if (activeEffect === 'matrix') {
             ctx.save();
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
             ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
             for (let i = 0; i < matrixCols.length; i++) {
               const col = matrixCols[i];
@@ -3321,10 +3321,22 @@
           return Math.hypot(a.x - b.x, a.y - b.y);
         }
 
+        let lastCandidateFx = null;
+        let candidateStreak = 0;
+
+        function isFingerExtended(lm, tipIdx, pipIdx, mcpIdx) {
+          const dTip = dist(lm[tipIdx], lm[0]);
+          const dPip = dist(lm[pipIdx], lm[0]);
+          const dMcp = dist(lm[mcpIdx], lm[0]);
+          return dTip > dPip * 1.06 && dTip > dMcp * 1.18;
+        }
+
         function onHandResults(results) {
           if (!studioOpen || !aiTrackingEnabled || isScreenSharing || !results.multiHandLandmarks || !results.multiHandLandmarks.length) {
             prevWristX = null;
             waveEnergy *= 0.85;
+            candidateStreak = 0;
+            lastCandidateFx = null;
             return;
           }
           const now = Date.now();
@@ -3336,25 +3348,31 @@
           if (results.multiHandLandmarks.length >= 2) {
             const h1 = results.multiHandLandmarks[0];
             const h2 = results.multiHandLandmarks[1];
-            const idxGap = dist(h1[8], h2[8]);
-            const thmGap = dist(h1[4], h2[4]);
+            const p1 = Math.max(0.05, dist(h1[0], h1[9]));
+            const p2 = Math.max(0.05, dist(h2[0], h2[9]));
+            const avgPalm = (p1 + p2) * 0.5;
+            const idxGap = dist(h1[8], h2[8]) / avgPalm;
+            const thmGap = dist(h1[4], h2[4]) / avgPalm;
             const midX = mapX((h1[8].x + h2[8].x) / 2);
             const midY = mapY((h1[8].y + h2[8].y) / 2);
 
-            if (idxGap < 0.14 && thmGap < 0.14) {
+            // Both hands form Heart shape (index tips close + thumb tips close)
+            if (idxGap < 0.78 && thmGap < 0.78) {
               triggerEffect('hearts', 1500, { x: midX, y: midY });
               return;
             }
-            const h1Open = h1[8].y < h1[6].y && h1[12].y < h1[10].y && h1[16].y < h1[14].y && h1[20].y < h1[18].y;
-            const h2Open = h2[8].y < h2[6].y && h2[12].y < h2[10].y && h2[16].y < h2[14].y && h2[20].y < h2[18].y;
+            // Both hands open wide -> Apex Energy Aura Crown
+            const h1Open = isFingerExtended(h1, 8, 6, 5) && isFingerExtended(h1, 12, 10, 9) && isFingerExtended(h1, 16, 14, 13) && isFingerExtended(h1, 20, 18, 17);
+            const h2Open = isFingerExtended(h2, 8, 6, 5) && isFingerExtended(h2, 12, 10, 9) && isFingerExtended(h2, 16, 14, 13) && isFingerExtended(h2, 20, 18, 17);
             if (h1Open && h2Open) {
               triggerEffect('crown', 1600, { x: CANVAS_W / 2, y: CANVAS_H / 2 });
               return;
             }
           }
 
-          // --- SINGLE-HAND GESTURES & MOTION ---
+          // --- SINGLE-HAND SCALE-INVARIANT GESTURES ---
           const lm = results.multiHandLandmarks[0];
+          const palmSize = Math.max(0.06, dist(lm[0], lm[9]));
           const palm = { x: mapX(lm[9].x), y: mapY(lm[9].y) };
           const wristX = lm[0].x;
           const thumbTip = lm[4];
@@ -3363,51 +3381,72 @@
           const pinchPos = { x: mapX((thumbTip.x + indexTip.x) / 2), y: mapY((thumbTip.y + indexTip.y) / 2) };
           const pointerPos = { x: mapX(indexTip.x), y: mapY(indexTip.y) };
 
-          const indexUp = lm[8].y < lm[6].y;
-          const middleUp = lm[12].y < lm[10].y;
-          const ringUp = lm[16].y < lm[14].y;
-          const pinkyUp = lm[20].y < lm[18].y;
-          const thumbOut = Math.abs(lm[4].x - lm[2].x) > 0.065;
-          const thumbUp = lm[4].y < lm[3].y && lm[4].y < lm[2].y;
+          const indexUp = isFingerExtended(lm, 8, 6, 5);
+          const middleUp = isFingerExtended(lm, 12, 10, 9);
+          const ringUp = isFingerExtended(lm, 16, 14, 13);
+          const pinkyUp = isFingerExtended(lm, 20, 18, 17);
+          const thumbSpreadRatio = dist(lm[4], lm[5]) / palmSize;
+          const thumbOut = thumbSpreadRatio > 0.62;
+          const thumbUp = thumbOut && lm[4].y < lm[3].y && lm[4].y < lm[2].y && lm[4].y < lm[5].y;
 
-          const pinchIdxDist = dist(thumbTip, indexTip);
-          const snapDist = dist(thumbTip, middleTip);
+          const pinchIdxRatio = dist(thumbTip, indexTip) / palmSize;
+          const snapRatio = dist(thumbTip, middleTip) / palmSize;
 
-          // Wave Hello Motion Detection (side-to-side wrist velocity with open hand)
+          // Wave Hello Motion (open hand sweeping side-to-side)
           if (prevWristX !== null) {
-            const dx = Math.abs(wristX - prevWristX);
-            if (indexUp && middleUp && ringUp && pinkyUp && dx > 0.032) {
-              waveEnergy = Math.min(1.5, waveEnergy + dx * 6.5);
+            const dx = Math.abs(wristX - prevWristX) / palmSize;
+            if (indexUp && middleUp && ringUp && pinkyUp && dx > 0.16) {
+              waveEnergy = Math.min(1.6, waveEnergy + dx * 1.35);
             } else {
-              waveEnergy *= 0.8;
+              waveEnergy *= 0.78;
             }
           }
           prevWristX = wristX;
 
-          if (waveEnergy > 0.52 && indexUp && middleUp && ringUp && pinkyUp) {
-            triggerEffect('hello', 1500, palm);
+          if (waveEnergy > 0.55 && indexUp && middleUp && ringUp && pinkyUp) {
+            triggerEffect('hello', 1600, palm);
             return;
           }
 
-          // Finger Snap Detection (Thumb + Middle pinch OR fast snap release)
-          if ((snapDist < 0.052 || (lastSnapDist < 0.06 && snapDist > 0.105)) && now > snapCooldown) {
+          // Deliberate Snap Detection (thumb+middle fast release OR tight pinch while index is up)
+          const wasTouching = lastSnapDist < 0.34;
+          const releasedFast = wasTouching && snapRatio > 0.68 && indexUp;
+          if ((releasedFast || (snapRatio < 0.25 && indexUp && !ringUp && !pinkyUp)) && now > snapCooldown) {
             triggerEffect('snap', 2800, palm);
-            snapCooldown = now + 1800;
-            lastSnapDist = snapDist;
+            snapCooldown = now + 2000;
+            lastSnapDist = snapRatio;
             return;
           }
-          lastSnapDist = snapDist;
+          lastSnapDist = snapRatio;
 
-          if (pinchIdxDist < 0.055) triggerEffect('spark', 950, pinchPos);
-          else if (thumbOut && pinkyUp && !indexUp && !middleUp && !ringUp) triggerEffect('flash', 1200, palm);
-          else if (indexUp && middleUp && ringUp && pinkyUp && !thumbOut) triggerEffect('fireworks', 1300, palm);
-          else if (indexUp && middleUp && ringUp && pinkyUp) triggerEffect('vanish', 1100, palm);
-          else if (indexUp && middleUp && ringUp && !pinkyUp) triggerEffect('matrix', 1100, palm);
-          else if (indexUp && middleUp && !ringUp && !pinkyUp) triggerEffect('hearts', 1100, palm);
-          else if (indexUp && pinkyUp && !middleUp && !ringUp) triggerEffect('glitch', 1000, palm);
-          else if (indexUp && !middleUp && !ringUp && !pinkyUp) triggerEffect('trail', 950, pointerPos);
-          else if (thumbUp && !indexUp && !middleUp && !ringUp && !pinkyUp) triggerEffect('spotlight', 1100, palm);
-          else if (!indexUp && !middleUp && !ringUp && !pinkyUp) triggerEffect('ripple', 1000, palm);
+          let fx = null;
+          let origin = palm;
+          if (pinchIdxRatio < 0.34 && (middleUp || ringUp || pinkyUp)) { fx = 'spark'; origin = pinchPos; }
+          else if (thumbOut && pinkyUp && !indexUp && !middleUp && !ringUp) fx = 'flash';
+          else if (indexUp && middleUp && ringUp && pinkyUp && !thumbOut) fx = 'fireworks';
+          else if (indexUp && middleUp && ringUp && pinkyUp) fx = 'vanish';
+          else if (indexUp && middleUp && ringUp && !pinkyUp) fx = 'matrix';
+          else if (indexUp && middleUp && !ringUp && !pinkyUp) fx = 'hearts';
+          else if (indexUp && pinkyUp && !middleUp && !ringUp) fx = 'glitch';
+          else if (indexUp && !middleUp && !ringUp && !pinkyUp) { fx = 'trail'; origin = pointerPos; }
+          else if (thumbUp && !indexUp && !middleUp && !ringUp && !pinkyUp) fx = 'spotlight';
+          else if (!indexUp && !middleUp && !ringUp && !pinkyUp) fx = 'ripple';
+
+          if (!fx) {
+            candidateStreak = 0;
+            lastCandidateFx = null;
+            return;
+          }
+          if (fx === lastCandidateFx) {
+            candidateStreak++;
+          } else {
+            lastCandidateFx = fx;
+            candidateStreak = 1;
+          }
+          // 2-frame debounce prevents flickering between gestures
+          if (candidateStreak >= 2 || fx === 'trail') {
+            triggerEffect(fx, fx === 'trail' ? 950 : 1250, origin);
+          }
         }
 
         async function initMedia() {
@@ -3464,19 +3503,52 @@
           }
         }
 
+        let callRingTimer = null;
+
+        function clearRingTimer() {
+          if (callRingTimer) { clearTimeout(callRingTimer); callRingTimer = null; }
+        }
+
+        function ensureOutgoingStream() {
+          if (!outgoingStream) {
+            outgoingStream = mainCanvas.captureStream(30);
+          }
+          if (rawStream) {
+            const hasAudio = outgoingStream.getAudioTracks().length > 0;
+            if (!hasAudio) {
+              rawStream.getAudioTracks().forEach((track) => outgoingStream.addTrack(track));
+            }
+          }
+          return outgoingStream;
+        }
+
         function initPeer() {
-          if (peer && !peer.destroyed) return;
+          if (peer && !peer.destroyed) {
+            if (peer.disconnected) {
+              try { peer.reconnect(); } catch (e) {}
+            }
+            return;
+          }
           if (typeof Peer === 'undefined') {
             setStatus('Offline', 'idle');
-            mediaStatusNote.textContent = 'PeerJS failed to load — offline preview available';
+            mediaStatusNote.textContent = 'PeerJS failed to load — check internet connection';
             return;
           }
           const desiredId = generateShortCode();
+          setStatus('Connecting', 'idle');
           peer = new Peer(desiredId, {
+            host: '0.peerjs.com',
+            port: 443,
+            path: '/',
+            secure: true,
+            debug: 1,
             config: {
+              sdpSemantics: 'unified-plan',
               iceServers: [
                 { urls: 'stun:stun.l.google.com:19302' },
-                { urls: 'stun:stun1.l.google.com:19302' }
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun2.l.google.com:19302' },
+                { urls: 'stun:stun.cloudflare.com:3478' }
               ]
             }
           });
@@ -3486,25 +3558,37 @@
             panelPeerId.textContent = id;
             if (mode === 'lobby') setStatus('Ready', 'ready');
           });
+          peer.on('disconnected', () => {
+            if (mode === 'lobby') setStatus('Reconnecting', 'idle');
+            try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) {}
+          });
           peer.on('call', (incoming) => {
             if (currentCall || mode === 'test') { incoming.close(); return; }
             pendingCall = incoming;
             callerIdDisplay.textContent = incoming.peer;
             incomingCallModal.classList.remove('ether-panel-hidden');
             setStatus('Incoming', 'ready');
+            showToast('Incoming call from ' + incoming.peer);
           });
           peer.on('connection', (conn) => setupDataConnection(conn));
           peer.on('error', (err) => {
-            if (err.type === 'peer-unavailable') showToast('Code not found or partner offline');
-            else if (err.type === 'unavailable-id') {
+            clearRingTimer();
+            const t = err && err.type ? err.type : 'unknown';
+            if (t === 'peer-unavailable') {
+              showToast('Partner code not found or offline');
+              if (mode === 'call') exitToLobby();
+            } else if (t === 'unavailable-id') {
               peer.destroy();
               peer = null;
               initPeer();
               return;
+            } else if (t === 'network' || t === 'server-error') {
+              showToast('Signaling server busy — retrying...');
+              try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) {}
             } else {
-              showToast('Connection issue: ' + err.type);
+              showToast('Connection error: ' + t);
             }
-            if (mode === 'lobby') setStatus('Ready', 'ready');
+            if (mode === 'lobby') setStatus(peer && peer.open ? 'Ready' : 'Connecting', peer && peer.open ? 'ready' : 'idle');
           });
         }
 
@@ -3681,6 +3765,7 @@
         }
 
         function exitToLobby(msg) {
+          clearRingTimer();
           stopScreenShare();
           if (currentCall) { try { currentCall.close(); } catch (e) {} currentCall = null; }
           if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
@@ -3706,6 +3791,7 @@
         }
 
         function attachCallListeners(call) {
+          clearRingTimer();
           currentCall = call;
           mode = 'call';
           connectionPanel.classList.add('ether-panel-hidden');
@@ -3716,15 +3802,43 @@
           telemetryPill.classList.add('flex');
           pipContainer.classList.remove('hidden');
           endCallBtn.classList.remove('opacity-40', 'pointer-events-none');
-          setStatus('Connected', 'live');
+          setStatus('Connecting...', 'test');
           startTimer();
 
+          // 22-second timeout if remote peer doesn't answer or media fails
+          callRingTimer = setTimeout(() => {
+            if (mode === 'call' && (!remoteVideo.srcObject || remoteVideo.readyState < 2)) {
+              showToast('No answer or network blocked (try same Wi-Fi)');
+              exitToLobby();
+            }
+          }, 22000);
+
           call.on('stream', (remoteStream) => {
+            clearRingTimer();
             remoteVideo.srcObject = remoteStream;
             remoteVideo.classList.remove('opacity-0');
+            remoteVideo.muted = false;
+            remoteVideo.play().catch(() => {});
+            setStatus('Connected', 'live');
           });
-          call.on('close', () => exitToLobby('Call ended'));
-          call.on('error', () => exitToLobby('Call disconnected'));
+
+          if (call.peerConnection) {
+            call.peerConnection.oniceconnectionstatechange = () => {
+              const st = call.peerConnection.iceConnectionState;
+              if (st === 'connected' || st === 'completed') {
+                clearRingTimer();
+                setStatus('Connected', 'live');
+              } else if (st === 'failed') {
+                showToast('Direct P2P failed (mobile NAT/firewall)');
+                exitToLobby();
+              } else if (st === 'disconnected') {
+                setStatus('Reconnecting', 'test');
+              }
+            };
+          }
+
+          call.on('close', () => { clearRingTimer(); exitToLobby('Call ended'); });
+          call.on('error', () => { clearRingTimer(); exitToLobby('Call disconnected'); });
         }
 
         function toggleDrawer(force) {
@@ -3758,8 +3872,9 @@
           document.body.style.overflow = 'hidden';
           setStatus('Initializing', 'idle');
           if (!rafId) rafId = requestAnimationFrame(renderLoop);
-          await initMedia();
+          ensureOutgoingStream();
           initPeer();
+          await initMedia();
         }
 
         function closeStudio() {
@@ -3797,15 +3912,27 @@
         panelCopyBtn.addEventListener('click', () => copyCode(myPeerId));
 
         connectBtn.addEventListener('click', () => {
-          const targetId = partnerCodeInput.value.trim().toUpperCase();
+          const targetId = partnerCodeInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
           if (!targetId) { showToast('Enter a partner room code'); return; }
           if (targetId === 'TEST00' || targetId === 'TEST') { enterTestMode(); return; }
           if (targetId === myPeerId) { showToast('Cannot call your own code'); return; }
-          if (!peer || !outgoingStream) { showToast('Still initializing...'); return; }
+          if (!peer || !peer.open) {
+            showToast('Connecting to server — wait 2 seconds and retry');
+            initPeer();
+            return;
+          }
+          if (currentCall) { showToast('Already in a call'); return; }
+          const stream = ensureOutgoingStream();
           showToast('Calling ' + targetId + '...');
-          const conn = peer.connect(targetId);
-          setupDataConnection(conn);
-          const call = peer.call(targetId, outgoingStream);
+          try {
+            const conn = peer.connect(targetId, { reliable: true });
+            setupDataConnection(conn);
+          } catch (e) {}
+          const call = peer.call(targetId, stream);
+          if (!call) {
+            showToast('Could not start call — check code');
+            return;
+          }
           attachCallListeners(call);
         });
 
@@ -3822,8 +3949,9 @@
         });
 
         acceptCallBtn.addEventListener('click', () => {
-          if (!pendingCall || !outgoingStream) return;
-          pendingCall.answer(outgoingStream);
+          if (!pendingCall) return;
+          const stream = ensureOutgoingStream();
+          pendingCall.answer(stream);
           attachCallListeners(pendingCall);
           pendingCall = null;
         });
