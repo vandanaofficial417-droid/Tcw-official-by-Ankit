@@ -681,6 +681,16 @@
         </div>
 
         <div id="portal-result" class="glass-panel rounded-2xl p-5 sm:p-7 space-y-5">
+          <!-- Live Admin-Managed Poll (Hidden when no live poll is active) -->
+          <div id="portalLivePollBox" class="hidden rounded-2xl bg-black border border-[#f5d89a]/35 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="portalLivePollBadge" class="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">Live Poll</span>
+              <span id="portalLivePollTotal" class="text-[11px] mono text-zinc-400">0 votes</span>
+            </div>
+            <h4 id="portalLivePollQ" class="text-base font-semibold text-white"></h4>
+            <div id="portalLivePollOpts" class="space-y-2"></div>
+          </div>
+
           <div class="flex flex-wrap items-start justify-between gap-2 border-b border-white/[0.08] pb-4">
             <div>
               <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">Voting Closed · 26 Dec 2026, 12:00 PM IST</p>
@@ -788,11 +798,13 @@
   <div id="msgActionModal" class="hidden fixed inset-0 z-[220] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this)this.classList.add('hidden')">
     <div class="glass-panel rounded-3xl w-full max-w-xs p-3.5 space-y-1 sheet-anim max-h-[85dvh] overflow-y-auto scroll-thin">
       <div id="reactRow" class="flex items-center justify-between gap-1 px-1 pb-2.5 border-b border-white/10">
-        <button type="button" data-react="Like" class="react-btn px-2 py-1 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 text-[11px] font-semibold text-zinc-200 cursor-pointer">+1</button>
-        <button type="button" data-react="Love" class="react-btn px-2 py-1 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 text-[11px] font-semibold text-zinc-200 cursor-pointer">Love</button>
-        <button type="button" data-react="Haha" class="react-btn px-2 py-1 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 text-[11px] font-semibold text-zinc-200 cursor-pointer">Haha</button>
-        <button type="button" data-react="Wow" class="react-btn px-2 py-1 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 text-[11px] font-semibold text-zinc-200 cursor-pointer">Wow</button>
-        <button type="button" data-react="Fire" class="react-btn px-2 py-1 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 text-[11px] font-semibold text-zinc-200 cursor-pointer">Top</button>
+        <button type="button" data-react="👍" class="react-btn w-9 h-9 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 hover:scale-110 transition text-lg flex items-center justify-center cursor-pointer">👍</button>
+        <button type="button" data-react="❤️" class="react-btn w-9 h-9 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 hover:scale-110 transition text-lg flex items-center justify-center cursor-pointer">❤️</button>
+        <button type="button" data-react="😂" class="react-btn w-9 h-9 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 hover:scale-110 transition text-lg flex items-center justify-center cursor-pointer">😂</button>
+        <button type="button" data-react="😮" class="react-btn w-9 h-9 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 hover:scale-110 transition text-lg flex items-center justify-center cursor-pointer">😮</button>
+        <button type="button" data-react="😢" class="react-btn w-9 h-9 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 hover:scale-110 transition text-lg flex items-center justify-center cursor-pointer">😢</button>
+        <button type="button" data-react="🙏" class="react-btn w-9 h-9 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 hover:scale-110 transition text-lg flex items-center justify-center cursor-pointer">🙏</button>
+        <button id="customReactBtn" type="button" title="More emoji" class="w-8 h-8 rounded-full bg-white/10 hover:bg-[#f5d89a]/25 text-zinc-200 text-sm font-bold flex items-center justify-center cursor-pointer">+</button>
       </div>
       <p id="msgActionPreview" class="text-[11px] text-zinc-400 truncate px-2 py-1.5"></p>
       <div class="grid grid-cols-2 gap-1 text-xs">
@@ -1054,18 +1066,32 @@
       </div>
       <button id="closeAdminRoomBtn" type="button" class="btn-ghost px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">Lock &amp; Exit</button>
     </div>
+    <!-- Pro KPI Overview Strip -->
+    <div class="px-4 py-2.5 border-b border-white/[0.06] bg-white/[0.02] grid grid-cols-4 gap-2 max-w-2xl w-full mx-auto text-center">
+      <div class="rounded-xl bg-black/60 border border-white/[0.08] py-2 px-1"><p class="text-[9px] uppercase tracking-wider text-zinc-500">Members</p><p id="admKpiUsers" class="text-sm font-bold text-white mono mt-0.5">--</p></div>
+      <div class="rounded-xl bg-black/60 border border-white/[0.08] py-2 px-1"><p class="text-[9px] uppercase tracking-wider text-zinc-500">Online</p><p id="admKpiOnline" class="text-sm font-bold text-emerald-400 mono mt-0.5">--</p></div>
+      <div class="rounded-xl bg-black/60 border border-white/[0.08] py-2 px-1"><p class="text-[9px] uppercase tracking-wider text-zinc-500">Notices</p><p id="admKpiNotices" class="text-sm font-bold gold-text mono mt-0.5">--</p></div>
+      <div class="rounded-xl bg-black/60 border border-white/[0.08] py-2 px-1"><p class="text-[9px] uppercase tracking-wider text-zinc-500">Live Poll</p><p id="admKpiPoll" class="text-sm font-bold text-zinc-200 mt-0.5">Off</p></div>
+    </div>
     <div class="px-4 py-2.5 border-b border-white/[0.08] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
       <button type="button" data-adm-tab="ai" class="adm-tab filter-chip active">Admin AI</button>
       <button type="button" data-adm-tab="notices" class="adm-tab filter-chip">Notice Board</button>
       <button type="button" data-adm-tab="alerts" class="adm-tab filter-chip">Send Alert</button>
+      <button type="button" data-adm-tab="polls" class="adm-tab filter-chip">Polls</button>
       <button type="button" data-adm-tab="theme" class="adm-tab filter-chip">Theme</button>
     </div>
     <div class="flex-1 overflow-y-auto scroll-thin p-4 max-w-2xl w-full mx-auto space-y-4">
       <!-- Admin AI Tab -->
       <div id="adm-ai" class="space-y-3">
         <div class="glass-card rounded-2xl p-4 space-y-2">
-          <p class="text-xs font-semibold gold-text">Smart Hinglish Command AI</p>
-          <p class="text-[11px] text-zinc-400">Try: "notice lagao ki aaj leaderboard public hoga", "sabko notification bhejo kal test hai", "theme sapphire kar do", "banner lagao Exam Mode Active", "banner hatao"</p>
+          <p class="text-xs font-semibold gold-text">Advanced Hinglish Admin AI</p>
+          <p class="text-[11px] text-zinc-400">Create Notices, Launch/Close Polls, Send Alerts (All or 8-digit ID), Switch Themes, or Set Banners in one message.</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" data-ai-chip="notice lagao ki aaj leaderboard public hoga" class="ai-chip px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 text-[10px] text-zinc-200 cursor-pointer">+ Notice</button>
+            <button type="button" data-ai-chip="poll lagao: Next test kab rakhein? | Kal 8 PM | Sunday 10 AM" class="ai-chip px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 text-[10px] text-zinc-200 cursor-pointer">+ Live Poll</button>
+            <button type="button" data-ai-chip="sabko notification bhejo: Aaj 9 PM meeting hai" class="ai-chip px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 text-[10px] text-zinc-200 cursor-pointer">+ Alert All</button>
+            <button type="button" data-ai-chip="theme sapphire kar do" class="ai-chip px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-[#f5d89a]/20 text-[10px] text-zinc-200 cursor-pointer">Theme</button>
+          </div>
         </div>
         <div id="adminAiLog" class="glass-card rounded-2xl p-3.5 min-h-[180px] max-h-[42dvh] overflow-y-auto scroll-thin space-y-2 text-xs"></div>
         <form id="adminAiForm" class="flex gap-2">
@@ -1121,6 +1147,26 @@
           <textarea id="admAlertBody" rows="2" required placeholder="Notification Message" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-xs resize-none"></textarea>
           <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Send Notification Now</button>
         </form>
+      </div>
+
+      <!-- Live Poll Manager Tab -->
+      <div id="adm-polls" class="hidden space-y-3">
+        <form id="adminPollForm" class="glass-card rounded-2xl p-4 space-y-2.5">
+          <p class="text-xs font-semibold text-white">Create / Update Live Portal Poll</p>
+          <input id="admPollQ" type="text" required placeholder="Poll Question (e.g. Next test kab rakhein?)" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-xs" />
+          <input id="admPollOpt1" type="text" required placeholder="Option 1" class="glass-input w-full px-3.5 py-2 rounded-xl text-xs" />
+          <input id="admPollOpt2" type="text" required placeholder="Option 2" class="glass-input w-full px-3.5 py-2 rounded-xl text-xs" />
+          <input id="admPollOpt3" type="text" placeholder="Option 3 (optional)" class="glass-input w-full px-3.5 py-2 rounded-xl text-xs" />
+          <input id="admPollOpt4" type="text" placeholder="Option 4 (optional)" class="glass-input w-full px-3.5 py-2 rounded-xl text-xs" />
+          <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-xs font-semibold cursor-pointer">Launch Live Poll</button>
+        </form>
+        <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-2 text-xs">
+          <span id="admCurrentPollStatus" class="text-zinc-300 truncate">No active live poll</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="admTogglePollCloseBtn" type="button" class="btn-ghost px-3 py-1.5 rounded-lg text-[11px] cursor-pointer">Close Voting</button>
+            <button id="admDeletePollBtn" type="button" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-300 text-[11px] font-semibold cursor-pointer">Remove</button>
+          </div>
+        </div>
       </div>
 
       <!-- Live Theme Engine Tab -->
@@ -1793,6 +1839,10 @@
               openMsgActions(m);
             });
             bubble.addEventListener('contextmenu', (ev) => { ev.preventDefault(); openMsgActions(m); });
+            let lpTimer = null;
+            bubble.addEventListener('touchstart', () => { lpTimer = setTimeout(() => { if (navigator.vibrate) navigator.vibrate(25); openMsgActions(m); }, 420); }, { passive: true });
+            bubble.addEventListener('touchend', () => clearTimeout(lpTimer), { passive: true });
+            bubble.addEventListener('touchmove', () => clearTimeout(lpTimer), { passive: true });
 
             if (m.replyTo?.text) {
               const rq = document.createElement('div');
@@ -1886,8 +1936,8 @@
 
           if (m.reactions && Object.keys(m.reactions).length) {
             const rBar = document.createElement('div');
-            rBar.className = 'flex items-center gap-1 -mt-1.5 px-2 py-0.5 rounded-full bg-zinc-900 border border-white/15 text-[9.5px] font-semibold gold-text shadow';
-            rBar.textContent = Object.values(m.reactions).join(' · ');
+            rBar.className = 'flex items-center gap-1 -mt-1.5 px-2 py-0.5 rounded-full bg-zinc-900/95 border border-white/15 text-xs shadow-md';
+            rBar.textContent = Object.values(m.reactions).join(' ');
             wrap.appendChild(bubble); wrap.appendChild(rBar);
           } else {
             wrap.appendChild(bubble);
@@ -2395,14 +2445,28 @@
 
     // Notification Permission Prompt on App Open + Heads-Up Banner
     let headsUpTimer = null;
+    function playNotifChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        const ctx = new AC(), osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(780, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1040, ctx.currentTime + 0.14);
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.36);
+        setTimeout(() => { try { ctx.close(); } catch {} }, 450);
+      } catch {}
+    }
     function showHeadsUp(title, body) {
       $('headsUpTitle').textContent = title;
       $('headsUpBody').textContent = body;
       $('headsUpBanner').classList.remove('hidden');
+      playNotifChime();
+      if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
       clearTimeout(headsUpTimer);
-      headsUpTimer = setTimeout(() => $('headsUpBanner').classList.add('hidden'), 6000);
-      if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-        try { new Notification(title, { body, icon: 'https://files.catbox.moe/782qnj.png' }); } catch {}
+      headsUpTimer = setTimeout(() => $('headsUpBanner').classList.add('hidden'), 8000);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body, icon: 'https://files.catbox.moe/782qnj.png', badge: 'https://files.catbox.moe/782qnj.png', tag: 'tcw-admin-alert' }); } catch {}
       }
     }
     $('closeHeadsUpBtn').addEventListener('click', () => $('headsUpBanner').classList.add('hidden'));
@@ -2509,6 +2573,15 @@
 
     // Extended Message Action Sheet Handlers
     $('closeUtilModalBtn').addEventListener('click', () => $('utilModal').classList.add('hidden'));
+    $('customReactBtn').addEventListener('click', async () => {
+      if (!selectedMsg || !me || !activePeer) return;
+      const em = prompt('Enter any emoji to react (e.g. 🔥, 🎉, 💯):');
+      if (!em || !em.trim()) return;
+      $('msgActionModal').classList.add('hidden');
+      const cid = pairId(me.uid, activePeer.uid);
+      const rx = { ...(selectedMsg.reactions || {}), [me.uid]: em.trim().slice(0, 4) };
+      await updateDoc(doc(db, 'chats', cid, 'messages', selectedMsg.id), { reactions: rx }).catch(() => {});
+    });
     document.querySelectorAll('.react-btn').forEach((b) => {
       b.addEventListener('click', async () => {
         if (!selectedMsg || !me || !activePeer) return;
@@ -2628,7 +2701,7 @@
       if (adminPinBuf.length === 4) {
         if (adminPinBuf === '4890') {
           $('adminPinModal').classList.add('hidden');
-          $('adminRoomModal').classList.remove('hidden');
+          $('adminRoomModal').classList.remove('hidden'); refreshAdminKpis();
           adminPinBuf = '';
         } else {
           $('adminPinErr').classList.remove('hidden');
@@ -2652,7 +2725,7 @@
     document.querySelectorAll('.adm-tab').forEach((b) => {
       b.addEventListener('click', () => {
         document.querySelectorAll('.adm-tab').forEach((x) => x.classList.toggle('active', x === b));
-        ['ai', 'notices', 'alerts', 'theme'].forEach((k) => $('adm-' + k).classList.toggle('hidden', k !== b.dataset.admTab));
+        ['ai', 'notices', 'alerts', 'polls', 'theme'].forEach((k) => $('adm-' + k).classList.toggle('hidden', k !== b.dataset.admTab));
       });
     });
     let admAllUsers = [], admSelectedSet = new Set();
@@ -2756,6 +2829,17 @@
     });
 
     // Smart Hinglish Admin AI Command Executor
+    document.querySelectorAll('.ai-chip').forEach((c) => c.addEventListener('click', () => {
+      $('adminAiInput').value = c.dataset.aiChip; $('adminAiInput').focus();
+    }));
+    async function refreshAdminKpis() {
+      try {
+        const us = await getDocs(query(collection(db, 'users'), limit(200)));
+        const arr = us.docs.map((d) => d.data());
+        $('admKpiUsers').textContent = String(arr.length);
+        $('admKpiOnline').textContent = String(arr.filter((u) => isOnline(u)).length);
+      } catch {}
+    }
     function appendAiMsg(role, text) {
       const d = document.createElement('div');
       d.className = role === 'user' ? 'p-2.5 rounded-xl bg-[#f5d89a]/15 text-[#f5d89a] ml-6 text-right' : 'p-2.5 rounded-xl bg-white/[0.05] text-zinc-200 mr-6';
@@ -2770,14 +2854,29 @@
       appendAiMsg('user', cmd);
       const low = cmd.toLowerCase();
       try {
-        if (low.includes('notice')) {
+        if (low.includes('poll band') || low.includes('close poll')) {
+          await setDoc(doc(db, 'appConfig', 'livePoll'), { closed: true }, { merge: true });
+          appendAiMsg('ai', 'Done — Live poll voting is now closed.');
+        } else if (low.includes('poll hatao') || low.includes('delete poll') || low.includes('remove poll')) {
+          await setDoc(doc(db, 'appConfig', 'livePoll'), { question: '', options: [], votes: {}, closed: true });
+          appendAiMsg('ai', 'Done — Live poll removed from Portal.');
+        } else if (low.includes('poll')) {
+          const body = cmd.replace(/^(new\s+)?(poll|पोल)\s*(lagao|add|create|set|start|karo|:|-)*\s*/i, '').trim();
+          const parts = body.split('|').map((x) => x.trim()).filter(Boolean);
+          const q = parts[0] || 'Official TCW Poll';
+          const opts = parts.length >= 3 ? parts.slice(1, 5) : ['Yes', 'No'];
+          await setDoc(doc(db, 'appConfig', 'livePoll'), { question: q, options: opts, votes: {}, closed: false, updatedAt: serverTimestamp() });
+          appendAiMsg('ai', 'Done — Live Poll launched: "' + q + '" (' + opts.join(' / ') + ')');
+        } else if (low.includes('notice')) {
           const clean = cmd.replace(/^(notice|नोटिस)\s*(lagao|add|post|daalo|dal|karo|ki|:|-)*\s*/i, '').replace(/^ki\s+/i, '').trim() || cmd;
           await publishAdminNotice('Official Notice', clean, 'Pinned', '');
-          appendAiMsg('ai', 'Done — Notice published & live alert sent to all members: "' + clean + '"');
+          appendAiMsg('ai', 'Done — Notice published in Portal (no auto-spam alert sent): "' + clean + '"');
         } else if (low.includes('notification') || low.includes('alert') || low.includes('bhejo')) {
-          const clean = cmd.replace(/^(sabko|all|member)?\s*(notification|alert)\s*(bhejo|send|karo|:|-)*\s*/i, '').trim() || cmd;
-          await addDoc(collection(db, 'appBroadcasts'), { target: 'all', title: 'TCW Apex Alert', body: clean, createdAt: serverTimestamp() });
-          appendAiMsg('ai', 'Done — Broadcast notification sent to all members: "' + clean + '"');
+          const numMatch = cmd.match(/(\d{4}[-\s]?\d{4})/);
+          const cleanTarget = numMatch ? numMatch[1].replace(/\D/g, '') : 'all';
+          const clean = cmd.replace(/(\d{4}[-\s]?\d{4})/, '').replace(/^(sabko|all|member|ko)?\s*(notification|alert)\s*(bhejo|send|karo|:|-)*\s*/i, '').replace(/^[:\-\s]+/, '').trim() || cmd;
+          await addDoc(collection(db, 'appBroadcasts'), { manual: true, mode: cleanTarget === 'all' ? 'all' : 'single', target: cleanTarget, title: 'TCW Apex Alert', body: clean, createdAt: serverTimestamp() });
+          appendAiMsg('ai', cleanTarget === 'all' ? 'Done — Alert sent to ALL members: "' + clean + '"' : 'Done — Alert sent to ' + cleanTarget + ': "' + clean + '"');
         } else if (low.includes('theme')) {
           const found = ['sapphire', 'emerald', 'crimson', 'mono', 'gold'].find((k) => low.includes(k)) || 'gold';
           applyTheme(found);
@@ -2792,11 +2891,79 @@
           await setDoc(doc(db, 'appConfig', 'settings'), { bannerText: clean }, { merge: true });
           appendAiMsg('ai', 'Done — Top banner set: "' + clean + '"');
         } else {
-          appendAiMsg('ai', 'Command understood. Use keywords: "notice lagao ...", "sabko notification bhejo ...", "theme sapphire/emerald/crimson/gold/mono", or "banner lagao ...".');
+          appendAiMsg('ai', 'Try: "notice lagao ...", "poll lagao: Question? | Opt 1 | Opt 2", "sabko notification bhejo ...", "4829-1034 ko notification bhejo ...", "theme emerald", or "banner lagao ...".');
         }
       } catch (err) {
         appendAiMsg('ai', 'Error executing command: ' + (err?.code || err?.message));
       }
+    });
+
+    
+    // Live Admin Poll Manager (appConfig/livePoll)
+    let livePollData = null;
+    function renderPortalLivePoll() {
+      const box = $('portalLivePollBox');
+      if (!livePollData || !livePollData.question) {
+        box.classList.add('hidden');
+        $('admCurrentPollStatus').textContent = 'No active live poll'; $('admKpiPoll').textContent = 'Off';
+        return;
+      }
+      box.classList.remove('hidden');
+      const closed = !!livePollData.closed;
+      const votes = livePollData.votes || {};
+      const total = Object.keys(votes).length;
+      const myVote = me?.uid ? votes[me.uid] : undefined;
+      $('portalLivePollBadge').textContent = closed ? 'Voting Closed' : 'Live Poll';
+      $('portalLivePollBadge').className = closed
+        ? 'text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-200/15 gold-text font-semibold'
+        : 'text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold';
+      $('portalLivePollTotal').textContent = total + (total === 1 ? ' vote' : ' votes');
+      $('portalLivePollQ').textContent = livePollData.question;
+      $('admKpiPoll').textContent = closed ? 'Closed' : 'Live'; $('admCurrentPollStatus').textContent = (closed ? '[Closed] ' : '[Live] ') + livePollData.question + ' (' + total + ' votes)';
+      $('admTogglePollCloseBtn').textContent = closed ? 'Reopen Voting' : 'Close Voting';
+
+      $('portalLivePollOpts').innerHTML = (livePollData.options || []).map((opt, idx) => {
+        const cnt = Object.values(votes).filter((v) => v === idx).length;
+        const pct = total ? Math.round((cnt / total) * 100) : 0;
+        const picked = myVote === idx;
+        return `<button type="button" data-lp-opt="${idx}" ${closed ? 'disabled' : ''} class="relative w-full overflow-hidden rounded-xl border ${picked ? 'border-[#f5d89a]' : 'border-white/10'} bg-white/[0.03] px-3.5 py-2.5 text-left text-xs transition ${closed ? 'opacity-80 cursor-default' : 'hover:border-[#f5d89a]/60 cursor-pointer'}">
+          <span class="absolute inset-y-0 left-0 bg-[#f5d89a]/15 transition-all" style="width:${pct}%"></span>
+          <span class="relative z-10 flex items-center justify-between gap-2">
+            <span class="font-medium ${picked ? 'gold-text' : 'text-white'}">${esc(opt)}${picked ? ' · Your vote' : ''}</span>
+            <span class="mono text-[11px] text-zinc-300">${cnt} (${pct}%)</span>
+          </span>
+        </button>`;
+      }).join('');
+      if (!closed) {
+        $('portalLivePollOpts').querySelectorAll('[data-lp-opt]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!me?.uid) { toast('Login first to vote'); return; }
+            const idx = Number(b.dataset.lpOpt);
+            const nextVotes = { ...(livePollData.votes || {}), [me.uid]: idx };
+            await setDoc(doc(db, 'appConfig', 'livePoll'), { votes: nextVotes }, { merge: true }).catch(() => toast('Could not submit vote'));
+          });
+        });
+      }
+    }
+    $('adminPollForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const opts = [$('admPollOpt1').value, $('admPollOpt2').value, $('admPollOpt3').value, $('admPollOpt4').value].map((s) => s.trim()).filter(Boolean);
+      if (opts.length < 2) { toast('Add at least 2 options'); return; }
+      try {
+        await setDoc(doc(db, 'appConfig', 'livePoll'), {
+          question: $('admPollQ').value.trim(), options: opts, votes: {}, closed: false, updatedAt: serverTimestamp()
+        });
+        e.target.reset(); toast('Live poll launched in Portal');
+      } catch (err) { toast('Error: ' + (err?.code || 'Failed')); }
+    });
+    $('admTogglePollCloseBtn').addEventListener('click', async () => {
+      if (!livePollData?.question) return;
+      await setDoc(doc(db, 'appConfig', 'livePoll'), { closed: !livePollData.closed }, { merge: true }).catch(() => {});
+      toast(livePollData.closed ? 'Poll reopened' : 'Poll voting closed');
+    });
+    $('admDeletePollBtn').addEventListener('click', async () => {
+      await setDoc(doc(db, 'appConfig', 'livePoll'), { question: '', options: [], votes: {}, closed: true }).catch(() => {});
+      toast('Live poll removed');
     });
 
     // Global Live Listeners (Theme, Banner, Notices, Broadcast Alerts)
@@ -2805,6 +2972,7 @@
       if (globalListenersStarted) return;
       globalListenersStarted = true;
       const bootAt = Date.now();
+      onSnapshot(doc(db, 'appConfig', 'livePoll'), (s) => { livePollData = s.exists() ? s.data() : null; renderPortalLivePoll(); }, () => {});
       onSnapshot(doc(db, 'appConfig', 'theme'), (s) => { if (s.exists() && s.data().preset) applyTheme(s.data().preset); }, () => {});
       onSnapshot(doc(db, 'appConfig', 'settings'), (s) => {
         const txt = s.exists() ? (s.data().bannerText || '') : '';
@@ -2813,6 +2981,7 @@
       }, () => {});
       onSnapshot(query(collection(db, 'notices'), orderBy('createdAt', 'desc'), limit(20)), (snap) => {
         const list = $('portalNoticesList'), admList = $('adminNoticesManageList');
+        if ($('admKpiNotices')) $('admKpiNotices').textContent = String(snap.size);
         if (snap.empty) {
           list.innerHTML = '<p class="text-xs text-zinc-500 py-6 col-span-full text-center">No notices posted yet.</p>';
           admList.innerHTML = ''; return;
@@ -2835,11 +3004,32 @@
         }).join('');
         admList.querySelectorAll('[data-del-notice]').forEach((b) => b.addEventListener('click', () => deleteDoc(doc(db, 'notices', b.dataset.delNotice)).then(() => toast('Notice deleted')).catch(() => {})));
       }, () => {});
-      onSnapshot(query(collection(db, 'appBroadcasts'), orderBy('createdAt', 'desc'), limit(5)), (snap) => {
+      let bcLoaded = false;
+      onSnapshot(query(collection(db, 'appBroadcasts'), orderBy('createdAt', 'desc'), limit(8)), (snap) => {
+        const seenIds = JSON.parse(localStorage.getItem('tcw_seen_alerts') || '[]');
+        let changed = false;
+        const docs = snap.docs;
+        if (!bcLoaded) {
+          bcLoaded = true;
+          // Catch-up: show latest unread manual alert sent while user was away (within last 24h)
+          const latest = docs[0];
+          if (latest && !seenIds.includes(latest.id)) {
+            const b = latest.data();
+            const age = Date.now() - safeMs(b.createdAt);
+            const myClean = (me?.cleanNumber || (me?.tcNumber || '').replace(/\D/g, ''));
+            const isForMe = b.manual !== false && (b.target === 'all' || (myClean && b.target === myClean) || (b.target === 'selected' && Array.isArray(b.targets) && (b.targets.includes(myClean) || (me?.uid && b.targets.includes(me.uid)))));
+            if (isForMe && (!safeMs(b.createdAt) || age < 86400000)) {
+              showHeadsUp(b.title || 'TCW Apex Alert', b.body || '');
+            }
+          }
+          docs.forEach((d) => { if (!seenIds.includes(d.id)) { seenIds.push(d.id); changed = true; } });
+          if (changed) localStorage.setItem('tcw_seen_alerts', JSON.stringify(seenIds.slice(-30)));
+          return;
+        }
         snap.docChanges().forEach((ch) => {
-          if (ch.type !== 'added') return;
+          if (ch.type !== 'added' || seenIds.includes(ch.doc.id)) return;
+          seenIds.push(ch.doc.id); changed = true;
           const b = ch.doc.data();
-          if (safeMs(b.createdAt) && safeMs(b.createdAt) < bootAt - 5000) return;
           if (b.manual === false) return;
           const myClean = (me?.cleanNumber || (me?.tcNumber || '').replace(/\D/g, ''));
           const isForMe = b.target === 'all'
@@ -2849,6 +3039,7 @@
             showHeadsUp(b.title || 'TCW Apex Alert', b.body || '');
           }
         });
+        if (changed) localStorage.setItem('tcw_seen_alerts', JSON.stringify(seenIds.slice(-30)));
       }, () => {});
     }
 
